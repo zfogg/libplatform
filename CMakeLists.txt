@@ -221,10 +221,7 @@ elseif(EMSCRIPTEN)
     lib/system_common.c
     lib/terminal.c
     lib/backtrace.c
-    lib/wasm/stubs/audio.c
-    lib/wasm/stubs/backtrace.c
-    lib/wasm/stubs/comprehensive.c
-    lib/wasm/stubs/misc.c)
+    lib/wasm/stubs/backtrace.c)
     list(REMOVE_ITEM _libplatform_common_sources
       ${_wasm_replaced_source}
       ${CMAKE_CURRENT_SOURCE_DIR}/${_wasm_replaced_source})
@@ -237,7 +234,6 @@ elseif(EMSCRIPTEN)
     lib/wasm/thread.c
     lib/wasm/time.c
     lib/wasm/stubs/initializers.c
-    lib/wasm/stubs/manpage.c
   )
   if(NOT LIBPLATFORM_WASM_APPLICATION_ADAPTERS)
     target_sources(libplatform-objects PRIVATE
@@ -247,13 +243,8 @@ elseif(EMSCRIPTEN)
       lib/wasm/string.c
       lib/wasm/system.c
       lib/wasm/terminal.c
-      lib/wasm/stubs/crypto.c
-      lib/wasm/stubs/log.c
       lib/wasm/stubs/network.c
-      lib/wasm/stubs/stats.c
       lib/wasm/stubs/util.c
-      lib/wasm/stubs/video.c
-      lib/wasm/stubs/ffmpeg_decoder.c
     )
   endif()
 endif()
