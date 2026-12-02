@@ -18,6 +18,9 @@ project(libplatform VERSION 0.1.0 LANGUAGES C)
 
 option(LIBPLATFORM_BUILD_TESTS "Build libplatform tests" ON)
 option(LIBPLATFORM_BUILD_SHARED "Build libplatform as a shared library" ${BUILD_SHARED_LIBS})
+option(LIBPLATFORM_WASM_APPLICATION_ADAPTERS
+  "The embedding application supplies the WASM system, terminal and application adapters" OFF)
+# LIBPLATFORM_PRIVATE_LINK_LIBRARIES supplies private dependencies from an embedder.
 set(LIBPLATFORM_UTF8PROC_TARGET "" CACHE STRING
   "Existing CMake target providing utf8proc; consumers should pass their shared target")
 set(LIBPLATFORM_UTF8PROC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/utf8proc" CACHE PATH
@@ -230,26 +233,29 @@ elseif(EMSCRIPTEN)
   unset(_libplatform_common_sources)
   unset(_wasm_replaced_source)
   target_sources(libplatform-objects PRIVATE
-    lib/symbols.c
-    lib/wasm/backtrace.c
-    lib/wasm/filesystem.c
-    lib/wasm/init.c
     lib/wasm/lifecycle.c
-    lib/wasm/string.c
-    lib/wasm/system.c
-    lib/wasm/terminal.c
     lib/wasm/thread.c
     lib/wasm/time.c
-    lib/wasm/stubs/crypto.c
     lib/wasm/stubs/initializers.c
-    lib/wasm/stubs/log.c
     lib/wasm/stubs/manpage.c
-    lib/wasm/stubs/network.c
-    lib/wasm/stubs/stats.c
-    lib/wasm/stubs/util.c
-    lib/wasm/stubs/video.c
-    lib/wasm/stubs/ffmpeg_decoder.c
   )
+  if(NOT LIBPLATFORM_WASM_APPLICATION_ADAPTERS)
+    target_sources(libplatform-objects PRIVATE
+      lib/wasm/backtrace.c
+      lib/wasm/filesystem.c
+      lib/wasm/init.c
+      lib/wasm/string.c
+      lib/wasm/system.c
+      lib/wasm/terminal.c
+      lib/wasm/stubs/crypto.c
+      lib/wasm/stubs/log.c
+      lib/wasm/stubs/network.c
+      lib/wasm/stubs/stats.c
+      lib/wasm/stubs/util.c
+      lib/wasm/stubs/video.c
+      lib/wasm/stubs/ffmpeg_decoder.c
+    )
+  endif()
 endif()
 
 target_include_directories(libplatform-objects PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
@@ -266,6 +272,10 @@ target_include_directories(libplatform PUBLIC
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_link_libraries(libplatform-objects PRIVATE "${LIBPLATFORM_UTF8PROC_TARGET}")
 target_link_libraries(libplatform PRIVATE "${LIBPLATFORM_UTF8PROC_TARGET}")
+if(LIBPLATFORM_PRIVATE_LINK_LIBRARIES)
+  target_link_libraries(libplatform-objects PRIVATE ${LIBPLATFORM_PRIVATE_LINK_LIBRARIES})
+  target_link_libraries(libplatform PRIVATE ${LIBPLATFORM_PRIVATE_LINK_LIBRARIES})
+endif()
 target_compile_features(libplatform-objects PUBLIC c_std_11)
 target_compile_features(libplatform PUBLIC c_std_11)
 target_compile_definitions(libplatform-objects PRIVATE UTF8PROC_STATIC=1)
