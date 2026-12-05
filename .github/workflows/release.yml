@@ -17,6 +17,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - name: Enable ARM64 emulation
         if: matrix.os == 'linux' && matrix.arch == 'arm64'
         uses: docker/setup-qemu-action@v3

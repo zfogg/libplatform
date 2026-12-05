@@ -124,8 +124,13 @@ parts that should not need to know which OS they are running on.
 ## Getting started
 
 libplatform uses CMake and is tested with Clang and Ninja. It needs utf8proc for
-its Unicode helpers. You can provide an existing CMake target, or initialize
-the vendored `deps/utf8proc` dependency.
+its Unicode helpers. You can provide an existing CMake target or use the
+vendored sources in `deps/utf8proc`.
+
+Initialize the shared compiler cache helper with
+`git submodule update --init deps/cmake-utils`. Standalone builds use it to
+select sccache or ccache when installed. Set `-DUSE_CACHE_LAUNCHER=OFF` to skip
+automatic launcher configuration.
 
 ```sh
 cmake -S . -B build -G Ninja \

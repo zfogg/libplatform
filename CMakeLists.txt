@@ -16,6 +16,12 @@ endif()
 
 project(libplatform VERSION 0.1.0 LANGUAGES C)
 
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake")
+  include("${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake")
+  cmake_utils_configure_cache_launcher()
+endif()
+
 option(LIBPLATFORM_BUILD_TESTS "Build libplatform tests" ON)
 option(LIBPLATFORM_BUILD_SHARED "Build libplatform as a shared library" ${BUILD_SHARED_LIBS})
 option(LIBPLATFORM_WASM_APPLICATION_ADAPTERS
