@@ -210,8 +210,7 @@ int symbol_format_source_path(const char *module_name, const char *executable_na
       }
     }
   }
-  *external = project_relative == path ||
-              (!project_module && source_path_is_absolute(path)) ||
+  *external = (!project_module && (project_relative == path || source_path_is_absolute(path))) ||
               (owned_prefix && owned_dirs && owned_prefix != owned_dirs[0] && source_path_is_absolute(path));
   const char *display_path =
       owned_prefix ? path + owned_prefix_length + 1 : (*external ? path_last_components(path, 5) : project_relative);
