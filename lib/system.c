@@ -62,44 +62,6 @@ extern bool check_binary_in_path_uncached(const char *bin_name);
 // PATH_DELIM and PATH_ENV_SEPARATOR are now defined in system.h
 
 // ============================================================================
-// Maximum Path Length
-// ============================================================================
-
-/**
- * Maximum path length supported by the operating system
- *
- * Platform-specific values:
- * - Windows: 32767 characters (extended-length path with \\?\ prefix)
- * - Linux: 4096 bytes (PATH_MAX from limits.h)
- * - macOS: 1024 bytes (PATH_MAX from sys/syslimits.h)
- *
- * Note: Windows legacy MAX_PATH (260) is too restrictive for modern use.
- * We use the extended-length limit instead.
- */
-#ifdef _WIN32
-// Windows extended-length path maximum
-// Reference: https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation
-#define PLATFORM_MAX_PATH_LENGTH 32767
-#elif defined(__linux__)
-// Linux PATH_MAX (typically 4096)
-#ifndef PATH_MAX
-#define PLATFORM_MAX_PATH_LENGTH 4096
-#else
-#define PLATFORM_MAX_PATH_LENGTH PATH_MAX
-#endif
-#elif defined(__APPLE__)
-// macOS PATH_MAX (typically 1024)
-#ifndef PATH_MAX
-#define PLATFORM_MAX_PATH_LENGTH 1024
-#else
-#define PLATFORM_MAX_PATH_LENGTH PATH_MAX
-#endif
-#else
-// Fallback for unknown platforms
-#define PLATFORM_MAX_PATH_LENGTH 4096
-#endif
-
-// ============================================================================
 // Binary PATH Detection Cache
 // ============================================================================
 
