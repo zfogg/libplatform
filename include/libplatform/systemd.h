@@ -1,16 +1,17 @@
 /** @file platform/systemd.h @brief Optional systemd service notifications. */
 #pragma once
+#include <libplatform/api.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #if defined(__linux__)
-bool platform_systemd_is_managed(void);
-void platform_systemd_notify_ready(void);
-void platform_systemd_notify_status(const char *status);
-void platform_systemd_notify_reloading(void);
-void platform_systemd_notify_watchdog(void);
-bool platform_systemd_watchdog_enabled(unsigned long long *usec);
-void platform_systemd_journal_log(int level, const char *message, const char *identifier, const char *file, int line,
+PLATFORM_API bool platform_systemd_is_managed(void);
+PLATFORM_API void platform_systemd_notify_ready(void);
+PLATFORM_API void platform_systemd_notify_status(const char *status);
+PLATFORM_API void platform_systemd_notify_reloading(void);
+PLATFORM_API void platform_systemd_notify_watchdog(void);
+PLATFORM_API bool platform_systemd_watchdog_enabled(unsigned long long *usec);
+PLATFORM_API void platform_systemd_journal_log(int level, const char *message, const char *identifier, const char *file, int line,
                                   const char *function);
 #else
 static inline bool platform_systemd_is_managed(void) {

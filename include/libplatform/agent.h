@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/agent.h
@@ -42,7 +43,7 @@ static inline const char *get_home_or_fallback(const char *env_var, const char *
  * @param path_size Size of path_out buffer
  * @return 0 on success, -1 on error
  */
-int platform_get_ssh_agent_socket(char *path_out, size_t path_size);
+PLATFORM_API int platform_get_ssh_agent_socket(char *path_out, size_t path_size);
 
 /**
  * Get the GPG agent socket/named pipe path.
@@ -55,6 +56,6 @@ int platform_get_ssh_agent_socket(char *path_out, size_t path_size);
  * @param path_size Size of path_out buffer
  * @return 0 on success, -1 on error
  */
-int platform_get_gpg_agent_socket(char *path_out, size_t path_size);
+PLATFORM_API int platform_get_gpg_agent_socket(char *path_out, size_t path_size);
 
 /** @} */

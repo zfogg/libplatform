@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/signal.h
@@ -64,7 +65,7 @@ typedef void (*platform_crash_handler_t)(int signal, void *context);
  *
  * @ingroup platform
  */
-int platform_install_crash_handler(platform_crash_handler_t handler);
+PLATFORM_API int platform_install_crash_handler(platform_crash_handler_t handler);
 
 /**
  * @brief Uninstall the crash signal handler
@@ -75,7 +76,7 @@ int platform_install_crash_handler(platform_crash_handler_t handler);
  *
  * @ingroup platform
  */
-int platform_uninstall_crash_handler(void);
+PLATFORM_API int platform_uninstall_crash_handler(void);
 
 /**
  * @brief Get human-readable name for signal number
@@ -87,7 +88,7 @@ int platform_uninstall_crash_handler(void);
  *
  * @ingroup platform
  */
-const char *platform_signal_name(int signal);
+PLATFORM_API const char *platform_signal_name(int signal);
 
 #ifdef __cplusplus
 }

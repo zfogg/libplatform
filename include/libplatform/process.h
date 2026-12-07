@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 #include <stdbool.h>
 
@@ -29,7 +30,7 @@ typedef struct {
  */
 } platform_process_stats_t;
 /* Snapshot of this process; unsupported fields remain zero. */
-int platform_process_stats(platform_process_stats_t *out);
+PLATFORM_API int platform_process_stats(platform_process_stats_t *out);
 
 // ============================================================================
 // Process ID Type (pid_t)
@@ -65,11 +66,11 @@ typedef struct {
 typedef int (*platform_process_list_callback_t)(const platform_process_info_t *process, void *context);
 
 /** Enumerate running processes whose executable name contains @p name_substring. */
-int platform_process_list(const char *name_substring, platform_process_list_callback_t callback, void *context);
-bool platform_process_name_matches(const char *name, const char *needle);
+PLATFORM_API int platform_process_list(const char *name_substring, platform_process_list_callback_t callback, void *context);
+PLATFORM_API bool platform_process_name_matches(const char *name, const char *needle);
 
 /** Normalize process arguments to UTF-8 where necessary. */
-int process_utf8_arguments(int *argc, char ***argv);
+PLATFORM_API int process_utf8_arguments(int *argc, char ***argv);
 
 /**
  * @brief Get the current process ID
@@ -81,7 +82,7 @@ int process_utf8_arguments(int *argc, char ***argv);
  *
  * @ingroup platform
  */
-pid_t platform_get_pid(void);
+PLATFORM_API pid_t platform_get_pid(void);
 
 /**
  * @brief Reserve process-title storage before option parsing or environment use.
@@ -91,7 +92,7 @@ pid_t platform_get_pid(void);
  * but before starting workers. Keep the returned argv alive until destroy.
  * Windows and WASM require no storage. Failure leaves argv unchanged.
  */
-int platform_process_title_init(int argc, char ***argv);
+PLATFORM_API int platform_process_title_init(int argc, char ***argv);
 
 /**
  * @brief Update the OS process naming surfaces through one platform API.
@@ -105,7 +106,7 @@ int platform_process_title_init(int argc, char ***argv);
  * the command-line update is retained, including when macOS Launch Services
  * is unavailable. The caller may treat this as a nonfatal cosmetic failure.
  */
-int platform_process_title_set(const char *title);
+PLATFORM_API int platform_process_title_set(const char *title);
 
 /**
  * @brief Set "application: <mode> mode - <arguments>" with secret values redacted.
@@ -121,7 +122,7 @@ int platform_process_title_set(const char *title);
  * Also sets a compact main-thread/comm name: ascii:server, ascii:client,
  * ascii:mirror, ascii:discovery, or ascii:acds for discovery-service.
  */
-int platform_process_title_set_args(const char *prefix, const char *mode, int argc, char **argv,
+PLATFORM_API int platform_process_title_set_args(const char *prefix, const char *mode, int argc, char **argv,
                                     int mode_arg_index);
 
 /**
@@ -129,7 +130,7 @@ int platform_process_title_set_args(const char *prefix, const char *mode, int ar
  * @note Call after workers stop, before the final memory report. Idempotent.
  * The copied argv becomes invalid; g_argv is restored automatically.
  */
-void platform_process_title_destroy(void);
+PLATFORM_API void platform_process_title_destroy(void);
 
 /**
  * @brief Execute a command and return a file stream for reading/writing
@@ -161,7 +162,7 @@ void platform_process_title_destroy(void);
  *
  * @ingroup platform
  */
-int platform_popen(const char *name, const char *command, const char *mode, FILE **out_stream);
+PLATFORM_API int platform_popen(const char *name, const char *command, const char *mode, FILE **out_stream);
 
 /**
  * @brief Close a process stream opened with platform_popen()
@@ -182,7 +183,7 @@ int platform_popen(const char *name, const char *command, const char *mode, FILE
  *
  * @ingroup platform
  */
-int platform_pclose(FILE **stream_ptr);
+PLATFORM_API int platform_pclose(FILE **stream_ptr);
 
 /**
  * @name Platform-Specific popen/pclose Macros
@@ -233,7 +234,7 @@ typedef struct platform_process platform_process_t;
  *
  * @ingroup platform
  */
-int platform_process_spawn(platform_process_t **process_out, const char *path, const char *const *argv,
+PLATFORM_API int platform_process_spawn(platform_process_t **process_out, const char *path, const char *const *argv,
                                          int stdin_fd, int stdout_fd, int stderr_fd);
 
 /**
@@ -251,7 +252,7 @@ int platform_process_spawn(platform_process_t **process_out, const char *path, c
  *
  * @ingroup platform
  */
-int platform_process_wait(platform_process_t *process, int timeout_ms, int *exit_code_out);
+PLATFORM_API int platform_process_wait(platform_process_t *process, int timeout_ms, int *exit_code_out);
 
 /**
  * @brief Check if process is still running
@@ -263,7 +264,7 @@ int platform_process_wait(platform_process_t *process, int timeout_ms, int *exit
  *
  * @ingroup platform
  */
-bool platform_process_is_alive(platform_process_t *process);
+PLATFORM_API bool platform_process_is_alive(platform_process_t *process);
 
 /**
  * @brief Terminate a process
@@ -277,7 +278,7 @@ bool platform_process_is_alive(platform_process_t *process);
  *
  * @ingroup platform
  */
-int platform_process_kill(platform_process_t *process);
+PLATFORM_API int platform_process_kill(platform_process_t *process);
 
 /**
  * @brief Free process handle
@@ -291,7 +292,7 @@ int platform_process_kill(platform_process_t *process);
  *
  * @ingroup platform
  */
-void platform_process_destroy(platform_process_t *process);
+PLATFORM_API void platform_process_destroy(platform_process_t *process);
 
 #ifdef __cplusplus
 }
