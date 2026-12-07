@@ -104,6 +104,40 @@ const platform_question_callbacks_t *platform_question_callbacks(void);
  */
 int platform_prompt_question(const char *prompt, char *buffer, size_t max_len, prompt_opts_t opts);
 
+/** @brief Decision returned by an input validator. */
+typedef enum {
+  PLATFORM_PROMPT_ACCEPT,
+  PLATFORM_PROMPT_RETRY,
+  PLATFORM_PROMPT_ABORT
+} platform_prompt_validation_t;
+
+typedef platform_prompt_validation_t (*platform_prompt_validator_t)(const char *input, void *context);
+
+/** @brief Result of prompting with validation. */
+typedef enum {
+  PLATFORM_PROMPT_VALIDATED = 0,
+  PLATFORM_PROMPT_INPUT_FAILED = -1,
+  PLATFORM_PROMPT_ATTEMPTS_EXHAUSTED = -2,
+  PLATFORM_PROMPT_VALIDATION_FAILED = -3,
+  PLATFORM_PROMPT_INVALID_ARGUMENT = -4
+} platform_prompt_result_t;
+
+/**
+ * @brief Read and validate up to max_attempts answers on a native terminal.
+ * @param prompt The original question.
+ * @param buffer Scratch space for one answer, cleared after each attempt.
+ * @param max_len Buffer size, including the terminating null.
+ * @param opts Input options, including masking and the timeout per attempt.
+ * @param max_attempts Total number of answers allowed, including the first.
+ * @param validate Callback that may accept, request another answer, or abort.
+ *                 Its input is valid only for the duration of the call.
+ * @param context Caller state passed through to validate.
+ * @return Validation, input failure (including cancellation), or exhaustion.
+ */
+platform_prompt_result_t platform_prompt_question_with_retry(const char *prompt, char *buffer, size_t max_len,
+                                                             prompt_opts_t opts, unsigned max_attempts,
+                                                             platform_prompt_validator_t validate, void *context);
+
 /**
  * @brief Prompt the user for a yes/no answer
  * @param prompt The question to ask (without the yes/no suffix)
