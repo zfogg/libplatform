@@ -39,6 +39,7 @@
 #endif
 
 #ifdef _WIN32
+#include <winsock2.h>
 #include <windows.h>
 /**
  * @brief Mutex type (POSIX: pthread_mutex_t with debug tracking)

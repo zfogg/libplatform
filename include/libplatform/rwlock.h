@@ -34,6 +34,7 @@
 #include <libplatform/atomic.h>
 
 #ifdef _WIN32
+#include <winsock2.h>
 #include <windows.h>
 /**
  * @brief Read-write lock type (POSIX: pthread_rwlock_t with debug tracking)

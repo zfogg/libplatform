@@ -32,6 +32,7 @@
 #include <libplatform/atomic.h>
 
 #ifdef _WIN32
+#include <winsock2.h>
 #include <windows.h>
 /**
  * @brief Condition variable type (Windows: CONDITION_VARIABLE with debug tracking)

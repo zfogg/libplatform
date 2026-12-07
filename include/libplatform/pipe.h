@@ -38,6 +38,7 @@ typedef ssize_t libplatform_ssize_t;
 #endif
 
 #ifdef _WIN32
+#include <winsock2.h>
 #include <windows.h>
 /** @brief Pipe handle type (Windows: HANDLE) */
 typedef HANDLE pipe_t;
