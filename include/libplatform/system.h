@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/system.h
@@ -72,7 +73,7 @@ typedef void (*signal_handler_t)(int);
  *
  * @ingroup debug_util
  */
-void platform_install_crash_handler(void);
+PLATFORM_API void platform_install_crash_handler(void);
 
 // ============================================================================
 // System Functions
@@ -87,7 +88,7 @@ void platform_install_crash_handler(void);
  *
  * @ingroup platform_system
  */
-int platform_init(void);
+PLATFORM_API int platform_init(void);
 
 /**
  * @brief Cleanup platform-specific subsystems
@@ -97,7 +98,7 @@ int platform_init(void);
  *
  * @ingroup platform_system
  */
-void platform_destroy(void);
+PLATFORM_API void platform_destroy(void);
 
 /**
  * @brief Forcefully terminate the process immediately without cleanup
@@ -116,7 +117,7 @@ void platform_destroy(void);
  *
  * @ingroup platform_system
  */
-void platform_force_exit(int exit_code);
+PLATFORM_API void platform_force_exit(int exit_code);
 
 /**
  * @brief Sleep for a specified number of milliseconds
@@ -126,14 +127,14 @@ void platform_force_exit(int exit_code);
  *
  * @ingroup platform_system
  */
-void platform_sleep_ms(unsigned int ms);
-void platform_sleep_ns(uint64_t ns);
+PLATFORM_API void platform_sleep_ms(unsigned int ms);
+PLATFORM_API void platform_sleep_ns(uint64_t ns);
 
 /** Sleep for a specified number of microseconds. */
-void platform_sleep_us(unsigned int us);
+PLATFORM_API void platform_sleep_us(unsigned int us);
 
 /** Sleep for a specified number of nanoseconds. */
-void platform_sleep_ns(uint64_t ns);
+PLATFORM_API void platform_sleep_ns(uint64_t ns);
 
 /**
  * @brief Get monotonic time in microseconds
@@ -152,7 +153,7 @@ void platform_sleep_ns(uint64_t ns);
  *
  * @ingroup platform_system
  */
-uint64_t platform_get_monotonic_time_us(void);
+PLATFORM_API uint64_t platform_get_monotonic_time_us(void);
 
 /**
  * @brief Request coarse (reduced resolution) timer precision
@@ -176,7 +177,7 @@ uint64_t platform_get_monotonic_time_us(void);
  *
  * @ingroup platform_system
  */
-int platform_request_timer_precision(int precision);
+PLATFORM_API int platform_request_timer_precision(int precision);
 
 /**
  * @brief Restore default timer precision
@@ -195,7 +196,7 @@ int platform_request_timer_precision(int precision);
  *
  * @ingroup platform_system
  */
-int platform_restore_timer_resolution(void);
+PLATFORM_API int platform_restore_timer_resolution(void);
 
 /**
  * @brief Enable system sleep prevention (keepawake mode)
@@ -214,7 +215,7 @@ int platform_restore_timer_resolution(void);
  *
  * @ingroup platform_system
  */
-int platform_enable_keepawake(void);
+PLATFORM_API int platform_enable_keepawake(void);
 
 /**
  * @brief Disable system sleep prevention (allow OS to sleep)
@@ -232,7 +233,7 @@ int platform_enable_keepawake(void);
  *
  * @ingroup platform_system
  */
-void platform_disable_keepawake(void);
+PLATFORM_API void platform_disable_keepawake(void);
 
 #ifdef _WIN32
 // usleep macro - only define if not already declared (GCC's unistd.h declares it as a function)
@@ -266,7 +267,7 @@ void platform_disable_keepawake(void);
  *
  * @ingroup platform_system
  */
-int platform_localtime(const time_t *timer, struct tm *result);
+PLATFORM_API int platform_localtime(const time_t *timer, struct tm *result);
 
 /**
  * @brief Platform-safe gmtime wrapper
@@ -280,7 +281,7 @@ int platform_localtime(const time_t *timer, struct tm *result);
  *
  * @ingroup platform_system
  */
-int platform_gtime(const time_t *timer, struct tm *result);
+PLATFORM_API int platform_gtime(const time_t *timer, struct tm *result);
 
 /**
  * @brief Get the current username
@@ -292,7 +293,7 @@ int platform_gtime(const time_t *timer, struct tm *result);
  *
  * @ingroup platform_system
  */
-const char *platform_get_username(void);
+PLATFORM_API const char *platform_get_username(void);
 
 /**
  * @brief Set a signal handler
@@ -304,7 +305,7 @@ const char *platform_get_username(void);
  *
  * @ingroup platform_system
  */
-signal_handler_t platform_signal(int sig, signal_handler_t handler);
+PLATFORM_API signal_handler_t platform_signal(int sig, signal_handler_t handler);
 
 /**
  * @brief Signal handler descriptor for bulk registration
@@ -336,7 +337,7 @@ typedef struct {
  *
  * @ingroup platform_system
  */
-int platform_register_signal_handlers(const platform_signal_handler_t *handlers, int count);
+PLATFORM_API int platform_register_signal_handlers(const platform_signal_handler_t *handlers, int count);
 
 /**
  * @brief Get an environment variable value
@@ -349,7 +350,7 @@ int platform_register_signal_handlers(const platform_signal_handler_t *handlers,
  *
  * @ingroup platform_system
  */
-const char *platform_getenv(const char *name);
+PLATFORM_API const char *platform_getenv(const char *name);
 
 /**
  * @brief Set an environment variable
@@ -361,7 +362,7 @@ const char *platform_getenv(const char *name);
  *
  * @ingroup platform_system
  */
-int platform_setenv(const char *name, const char *value);
+PLATFORM_API int platform_setenv(const char *name, const char *value);
 
 /**
  * @brief Remove an environment variable
@@ -369,14 +370,14 @@ int platform_setenv(const char *name, const char *value);
  * @return 0 on success, -1 on failure
  * @ingroup platform_system
  */
-int platform_unsetenv(const char *name);
+PLATFORM_API int platform_unsetenv(const char *name);
 
 /**
  * @brief Raise the file descriptor limit for the current process
  * @param limit Desired soft limit (0 = use platform default maximum)
  * @ingroup platform_system
  */
-void platform_raise_fd_limit(unsigned int limit);
+PLATFORM_API void platform_raise_fd_limit(unsigned int limit);
 
 // ============================================================================
 // Stream Redirection
@@ -415,7 +416,7 @@ typedef struct {
  *
  * @ingroup platform_system
  */
-platform_stderr_redirect_handle_t platform_stderr_redirect_to_null(void);
+PLATFORM_API platform_stderr_redirect_handle_t platform_stderr_redirect_to_null(void);
 
 /**
  * @brief Restore stderr from a redirect handle
@@ -429,7 +430,7 @@ platform_stderr_redirect_handle_t platform_stderr_redirect_to_null(void);
  *
  * @ingroup platform_system
  */
-void platform_stderr_restore(platform_stderr_redirect_handle_t handle);
+PLATFORM_API void platform_stderr_restore(platform_stderr_redirect_handle_t handle);
 
 /**
  * @brief Redirect both stdout and stderr to /dev/null (restorable)
@@ -444,7 +445,7 @@ void platform_stderr_restore(platform_stderr_redirect_handle_t handle);
  *
  * @ingroup platform_system
  */
-platform_stderr_redirect_handle_t platform_stdout_stderr_redirect_to_null(void);
+PLATFORM_API platform_stderr_redirect_handle_t platform_stdout_stderr_redirect_to_null(void);
 
 /**
  * @brief Restore stdout and stderr after platform_stdout_stderr_redirect_to_null()
@@ -457,7 +458,7 @@ platform_stderr_redirect_handle_t platform_stdout_stderr_redirect_to_null(void);
  *
  * @ingroup platform_system
  */
-void platform_stdout_stderr_restore(platform_stderr_redirect_handle_t handle);
+PLATFORM_API void platform_stdout_stderr_restore(platform_stderr_redirect_handle_t handle);
 
 /**
  * @brief Permanently redirect stderr and stdout to /dev/null
@@ -470,7 +471,7 @@ void platform_stdout_stderr_restore(platform_stderr_redirect_handle_t handle);
  *
  * @ingroup platform_system
  */
-void platform_stdio_redirect_to_null_permanent(void);
+PLATFORM_API void platform_stdio_redirect_to_null_permanent(void);
 
 /**
  * @brief Install crash handlers for the application
@@ -482,7 +483,7 @@ void platform_stdio_redirect_to_null_permanent(void);
  *
  * @ingroup platform_system
  */
-void platform_install_crash_handler(void);
+PLATFORM_API void platform_install_crash_handler(void);
 
 // ============================================================================
 // Safe String Functions
@@ -502,7 +503,7 @@ void platform_install_crash_handler(void);
  *
  * @ingroup platform_system
  */
-int safe_snprintf(char *buffer, size_t buffer_size, const char *format, ...);
+PLATFORM_API int safe_snprintf(char *buffer, size_t buffer_size, const char *format, ...);
 
 /**
  * @brief Platform-safe fprintf wrapper
@@ -516,7 +517,7 @@ int safe_snprintf(char *buffer, size_t buffer_size, const char *format, ...);
  *
  * @ingroup platform_system
  */
-int safe_fprintf(FILE *stream, const char *format, ...);
+PLATFORM_API int safe_fprintf(FILE *stream, const char *format, ...);
 
 /**
  * @brief Platform-safe vsnprintf wrapper
@@ -532,7 +533,7 @@ int safe_fprintf(FILE *stream, const char *format, ...);
  *
  * @ingroup platform_system
  */
-int safe_vsnprintf(char *buffer, size_t buffer_size, const char *format, va_list ap);
+PLATFORM_API int safe_vsnprintf(char *buffer, size_t buffer_size, const char *format, va_list ap);
 
 /**
  * Check return value of snprintf/fprintf and cast to void if needed
@@ -560,7 +561,7 @@ int safe_vsnprintf(char *buffer, size_t buffer_size, const char *format, va_list
  *
  * @ingroup platform_system
  */
-int platform_memcpy(void *dest, size_t dest_size, const void *src, size_t count);
+PLATFORM_API int platform_memcpy(void *dest, size_t dest_size, const void *src, size_t count);
 
 /**
  * @brief Platform-safe memset wrapper
@@ -576,7 +577,7 @@ int platform_memcpy(void *dest, size_t dest_size, const void *src, size_t count)
  *
  * @ingroup platform_system
  */
-int platform_memset(void *dest, size_t dest_size, int ch, size_t count);
+PLATFORM_API int platform_memset(void *dest, size_t dest_size, int ch, size_t count);
 
 /**
  * @brief Platform-safe memmove wrapper
@@ -592,7 +593,7 @@ int platform_memset(void *dest, size_t dest_size, int ch, size_t count);
  *
  * @ingroup platform_system
  */
-int platform_memmove(void *dest, size_t dest_size, const void *src, size_t count);
+PLATFORM_API int platform_memmove(void *dest, size_t dest_size, const void *src, size_t count);
 
 /**
  * @brief Platform-safe strcpy wrapper
@@ -607,7 +608,7 @@ int platform_memmove(void *dest, size_t dest_size, const void *src, size_t count
  *
  * @ingroup platform_system
  */
-int platform_strcpy(char *dest, size_t dest_size, const char *src);
+PLATFORM_API int platform_strcpy(char *dest, size_t dest_size, const char *src);
 
 /**
  * @brief Get the last system error code
@@ -620,7 +621,7 @@ int platform_strcpy(char *dest, size_t dest_size, const char *src);
  *
  * @ingroup platform_system
  */
-int platform_get_last_error(void);
+PLATFORM_API int platform_get_last_error(void);
 
 /**
  * @brief Get human-readable error message for a system error code
@@ -637,7 +638,7 @@ int platform_get_last_error(void);
  *
  * @ingroup platform_system
  */
-const char *platform_strerror(int errnum);
+PLATFORM_API const char *platform_strerror(int errnum);
 
 /**
  * @brief Resolve hostname to IPv4 address
@@ -652,7 +653,7 @@ const char *platform_strerror(int errnum);
  *
  * @ingroup platform_system
  */
-int platform_resolve_hostname_to_ipv4(const char *hostname, char *ipv4_out, size_t ipv4_out_size);
+PLATFORM_API int platform_resolve_hostname_to_ipv4(const char *hostname, char *ipv4_out, size_t ipv4_out_size);
 
 /**
  * @brief Load system CA certificates for TLS/HTTPS
@@ -684,7 +685,7 @@ int platform_resolve_hostname_to_ipv4(const char *hostname, char *ipv4_out, size
  *
  * @ingroup platform_system
  */
-int platform_load_system_ca_certs(char **pem_data_out, size_t *pem_size_out);
+PLATFORM_API int platform_load_system_ca_certs(char **pem_data_out, size_t *pem_size_out);
 
 // ============================================================================
 // Subprocess Execution
@@ -730,7 +731,7 @@ int platform_load_system_ca_certs(char **pem_data_out, size_t *pem_size_out);
  *
  * @ingroup platform_system
  */
-int platform_execute_subprocess(const char *executable, const char **argv, char *output_buffer, size_t output_size,
+PLATFORM_API int platform_execute_subprocess(const char *executable, const char **argv, char *output_buffer, size_t output_size,
                                 bool (*cancel)(void *), void *data);
 
 // ============================================================================
@@ -755,7 +756,7 @@ int platform_execute_subprocess(const char *executable, const char **argv, char 
  *
  * @ingroup platform_system
  */
-size_t platform_write_all(int fd, const void *buf, size_t count);
+PLATFORM_API size_t platform_write_all(int fd, const void *buf, size_t count);
 
 /**
  * @brief Platform-safe write function
@@ -772,16 +773,16 @@ size_t platform_write_all(int fd, const void *buf, size_t count);
  *
  * @ingroup platform_system
  */
-ssize_t platform_write(int fd, const void *buf, size_t count);
+PLATFORM_API ssize_t platform_write(int fd, const void *buf, size_t count);
 
 /** Duplicate a file descriptor, retaining its current destination across stdio redirection. */
-int platform_dup(int fd);
+PLATFORM_API int platform_dup(int fd);
 
 /** Get the file descriptor associated with a stream. */
-int platform_fileno(FILE *stream);
+PLATFORM_API int platform_fileno(FILE *stream);
 
 /** Redirect a descriptor to the same destination as another descriptor. */
-int platform_dup2(int source_fd, int target_fd);
+PLATFORM_API int platform_dup2(int source_fd, int target_fd);
 
 /**
  * @brief Find which binary(ies) contain a given address
@@ -829,7 +830,7 @@ typedef struct {
  *
  * @ingroup platform_system
  */
-int get_binary_file_address_offsets(const void *addr, platform_binary_match_t *matches, int max_matches);
+PLATFORM_API int get_binary_file_address_offsets(const void *addr, platform_binary_match_t *matches, int max_matches);
 
 #ifdef __cplusplus
 }

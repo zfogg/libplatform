@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file sync.h
@@ -148,7 +149,7 @@ extern "C" {
  *
  * @see NAMED_REGISTER() in debug/named.h to register mutexes for tracking
  */
-void debug_sync_print_mutex_state(void);
+PLATFORM_API void debug_sync_print_mutex_state(void);
 
 /**
  * @brief Print timing state for all named read-write locks to stdout/log
@@ -172,7 +173,7 @@ void debug_sync_print_mutex_state(void);
  *
  * @see NAMED_REGISTER() in debug/named.h to register rwlocks for tracking
  */
-void debug_sync_print_rwlock_state(void);
+PLATFORM_API void debug_sync_print_rwlock_state(void);
 
 /**
  * @brief Print timing state for all named condition variables to stdout/log
@@ -195,7 +196,7 @@ void debug_sync_print_rwlock_state(void);
  *
  * @see NAMED_REGISTER() in debug/named.h to register condition variables
  */
-void debug_sync_print_cond_state(void);
+PLATFORM_API void debug_sync_print_cond_state(void);
 
 /**
  * @brief Print all synchronization primitive states at once
@@ -227,7 +228,7 @@ void debug_sync_print_cond_state(void);
  * @see debug_sync_print_rwlock_state()
  * @see debug_sync_print_cond_state()
  */
-void debug_sync_print_state(void);
+PLATFORM_API void debug_sync_print_state(void);
 
 /**
  * @brief Get synchronization statistics
@@ -263,7 +264,7 @@ void debug_sync_print_state(void);
  * @note Statistics accumulate over program lifetime
  * @note Useful for periodic health checks or monitoring
  */
-void debug_sync_get_stats(uint64_t *total_acquired, uint64_t *total_released, uint32_t *currently_held);
+PLATFORM_API void debug_sync_get_stats(uint64_t *total_acquired, uint64_t *total_released, uint32_t *currently_held);
 
 /**
  * @brief Check all condition variables for potential deadlocks
@@ -294,20 +295,20 @@ void debug_sync_get_stats(uint64_t *total_acquired, uint64_t *total_released, ui
  *
  * @see debug_sync_start_thread() to ensure periodic checking
  */
-void debug_sync_check_cond_deadlocks(void);
+PLATFORM_API void debug_sync_check_cond_deadlocks(void);
 
 // Independent worker for synchronization monitoring and reports.
-int debug_sync_init(void);
-int debug_sync_start_thread(uint64_t state_delay_ns, uint64_t backtrace_delay_ns);
-void debug_sync_cleanup_thread(void);
-void debug_sync_destroy(void);
-void debug_sync_final_cleanup(void);
-bool debug_sync_is_cleanup_in_progress(void);
-void debug_sync_trigger_print(void);
-void debug_sync_print_state_delayed(uint64_t delay_ns);
-void debug_sync_print_backtrace_delayed(uint64_t delay_ns);
-void debug_sync_print(void);
-void debug_sync_poll(void);
+PLATFORM_API int debug_sync_init(void);
+PLATFORM_API int debug_sync_start_thread(uint64_t state_delay_ns, uint64_t backtrace_delay_ns);
+PLATFORM_API void debug_sync_cleanup_thread(void);
+PLATFORM_API void debug_sync_destroy(void);
+PLATFORM_API void debug_sync_final_cleanup(void);
+PLATFORM_API bool debug_sync_is_cleanup_in_progress(void);
+PLATFORM_API void debug_sync_trigger_print(void);
+PLATFORM_API void debug_sync_print_state_delayed(uint64_t delay_ns);
+PLATFORM_API void debug_sync_print_backtrace_delayed(uint64_t delay_ns);
+PLATFORM_API void debug_sync_print(void);
+PLATFORM_API void debug_sync_poll(void);
 
 #ifdef __cplusplus
 }

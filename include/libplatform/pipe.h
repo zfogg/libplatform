@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/pipe.h
@@ -68,7 +69,7 @@ typedef int pipe_t;
  *
  * @ingroup platform
  */
-pipe_t platform_pipe_connect(const char *path);
+PLATFORM_API pipe_t platform_pipe_connect(const char *path);
 
 /**
  * @brief Close a pipe connection
@@ -81,7 +82,7 @@ pipe_t platform_pipe_connect(const char *path);
  *
  * @ingroup platform
  */
-int platform_pipe_close(pipe_t pipe);
+PLATFORM_API int platform_pipe_close(pipe_t pipe);
 
 /**
  * @brief Read data from a pipe
@@ -99,7 +100,7 @@ int platform_pipe_close(pipe_t pipe);
  *
  * @ingroup platform
  */
-libplatform_ssize_t platform_pipe_read(pipe_t pipe, void *buf, size_t len);
+PLATFORM_API libplatform_ssize_t platform_pipe_read(pipe_t pipe, void *buf, size_t len);
 
 /**
  * @brief Write data to a pipe
@@ -117,7 +118,7 @@ libplatform_ssize_t platform_pipe_read(pipe_t pipe, void *buf, size_t len);
  *
  * @ingroup platform
  */
-libplatform_ssize_t platform_pipe_write(pipe_t pipe, const void *buf, size_t len);
+PLATFORM_API libplatform_ssize_t platform_pipe_write(pipe_t pipe, const void *buf, size_t len);
 
 /**
  * @brief Check if a pipe handle is valid
@@ -126,6 +127,6 @@ libplatform_ssize_t platform_pipe_write(pipe_t pipe, const void *buf, size_t len
  *
  * @ingroup platform
  */
-bool platform_pipe_is_valid(pipe_t pipe);
+PLATFORM_API bool platform_pipe_is_valid(pipe_t pipe);
 
 /** @} */

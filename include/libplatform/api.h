@@ -1,19 +1,19 @@
-/**
- * @file libplatform/api.h
- * @brief DLL import/export annotations for libplatform.
- */
+// Shared-library visibility and static-consumer linkage.
 #pragma once
 
 #if defined(_WIN32)
-#  if defined(BUILDING_LIBPLATFORM_DLL)
-#    define LIBPLATFORM_API __declspec(dllexport)
-#  elif defined(BUILDING_STATIC_LIB)
-#    define LIBPLATFORM_API
+#  if defined(PLATFORM_BUILDING_DLL)
+#    define PLATFORM_API __declspec(dllexport)
+#  elif defined(PLATFORM_STATIC)
+#    define PLATFORM_API
 #  else
-#    define LIBPLATFORM_API __declspec(dllimport)
+#    define PLATFORM_API __declspec(dllimport)
 #  endif
 #elif defined(__GNUC__) || defined(__clang__)
-#  define LIBPLATFORM_API __attribute__((visibility("default")))
+#  define PLATFORM_API __attribute__((visibility("default")))
 #else
-#  define LIBPLATFORM_API
+#  define PLATFORM_API
 #endif
+
+// Compatibility for consumers of the original spelling.
+#define LIBPLATFORM_API PLATFORM_API

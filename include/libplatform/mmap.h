@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/mmap.h
@@ -61,7 +62,7 @@ typedef struct platform_mmap {
  *
  * @param mapping Pointer to mapping structure to initialize
  */
-void platform_mmap_init(platform_mmap_t *mapping);
+PLATFORM_API void platform_mmap_init(platform_mmap_t *mapping);
 
 /**
  * @brief Memory-map a file for read/write access
@@ -92,7 +93,7 @@ void platform_mmap_init(platform_mmap_t *mapping);
  * }
  * @endcode
  */
-int platform_mmap_open(const char *name, const char *path, size_t size, platform_mmap_t *out);
+PLATFORM_API int platform_mmap_open(const char *name, const char *path, size_t size, platform_mmap_t *out);
 
 /**
  * @brief Unmap and close a memory-mapped file
@@ -106,7 +107,7 @@ int platform_mmap_open(const char *name, const char *path, size_t size, platform
  *       dirty pages eventually. Call platform_mmap_sync() first if
  *       immediate persistence is required.
  */
-void platform_mmap_close(platform_mmap_t *mapping);
+PLATFORM_API void platform_mmap_close(platform_mmap_t *mapping);
 
 /**
  * @brief Flush memory-mapped changes to disk
@@ -122,7 +123,7 @@ void platform_mmap_close(platform_mmap_t *mapping);
  * @note On crash, unflushed data may be lost. For crash-critical data,
  *       call platform_mmap_sync(mapping, false) after important writes.
  */
-void platform_mmap_sync(platform_mmap_t *mapping, bool async);
+PLATFORM_API void platform_mmap_sync(platform_mmap_t *mapping, bool async);
 
 /**
  * @brief Check if a mapping is currently valid
@@ -130,7 +131,7 @@ void platform_mmap_sync(platform_mmap_t *mapping, bool async);
  * @param mapping Mapping handle to check
  * @return true if the mapping is open and usable, false otherwise
  */
-bool platform_mmap_is_valid(const platform_mmap_t *mapping);
+PLATFORM_API bool platform_mmap_is_valid(const platform_mmap_t *mapping);
 
 #ifdef __cplusplus
 }

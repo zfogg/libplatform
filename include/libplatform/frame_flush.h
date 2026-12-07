@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 #include <libplatform/compiler.h>
 #include <stddef.h>
@@ -9,8 +10,8 @@ extern "C" {
 
 typedef void (*platform_frame_flush_callback_t)(void);
 
-void platform_frame_flush_set_callback(platform_frame_flush_callback_t callback);
-int platform_frame_flush(int fd);
+PLATFORM_API void platform_frame_flush_set_callback(platform_frame_flush_callback_t callback);
+PLATFORM_API int platform_frame_flush(int fd);
 
 #ifdef __cplusplus
 }

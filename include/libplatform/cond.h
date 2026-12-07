@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/cond.h
@@ -109,7 +110,7 @@ extern "C" {
  *
  * @ingroup platform
  */
-int cond_init(cond_t *cond, const char *name);
+PLATFORM_API int cond_init(cond_t *cond, const char *name);
 
 /**
  * @brief Destroy a condition variable
@@ -121,7 +122,7 @@ int cond_init(cond_t *cond, const char *name);
  *
  * @ingroup platform
  */
-int cond_destroy(cond_t *cond);
+PLATFORM_API int cond_destroy(cond_t *cond);
 
 /**
  * @brief Wait on a condition variable (blocking) - implementation function
@@ -138,7 +139,7 @@ int cond_destroy(cond_t *cond);
  *
  * @ingroup platform
  */
-int cond_wait_impl(cond_t *cond, mutex_t *mutex);
+PLATFORM_API int cond_wait_impl(cond_t *cond, mutex_t *mutex);
 
 /**
  * @brief Wait on a condition variable with timeout - implementation function
@@ -155,7 +156,7 @@ int cond_wait_impl(cond_t *cond, mutex_t *mutex);
  *
  * @ingroup platform
  */
-int cond_timedwait_impl(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns);
+PLATFORM_API int cond_timedwait_impl(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns);
 
 /**
  * @brief Signal a condition variable (wake one waiting thread)
@@ -167,7 +168,7 @@ int cond_timedwait_impl(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns);
  *
  * @ingroup platform
  */
-int cond_signal(cond_t *cond);
+PLATFORM_API int cond_signal(cond_t *cond);
 
 /**
  * @brief Broadcast to a condition variable (wake all waiting threads)
@@ -179,7 +180,7 @@ int cond_signal(cond_t *cond);
  *
  * @ingroup platform
  */
-int cond_broadcast(cond_t *cond);
+PLATFORM_API int cond_broadcast(cond_t *cond);
 
 /**
  * @brief Hook called when a thread waits on a condition variable
@@ -195,21 +196,21 @@ int cond_broadcast(cond_t *cond);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void cond_on_wait(cond_t *cond, mutex_t *mutex, const char *file, int line, const char *func);
+PLATFORM_API void cond_on_wait(cond_t *cond, mutex_t *mutex, const char *file, int line, const char *func);
 /** Finish wait accounting after the associated mutex has been reacquired. */
-void cond_on_wait_end(cond_t *cond);
+PLATFORM_API void cond_on_wait_end(cond_t *cond);
 /** Nonblocking snapshot of union wall-clock wait time, including current waiters. */
-bool cond_total_wait_ns(const cond_t *cond, uint64_t now_ns, uint64_t *total_ns);
+PLATFORM_API bool cond_total_wait_ns(const cond_t *cond, uint64_t now_ns, uint64_t *total_ns);
 #else
 #define cond_on_wait(cond, mutex, file, line, func) ((void)0)
 #endif
 
 // Forward declare debug_sync functions (only in debug builds)
 #ifndef NDEBUG
-int debug_sync_cond_wait(cond_t *cond, mutex_t *mutex, const char *file, int line, const char *func);
-int debug_sync_cond_timedwait(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns, const char *file, int line,
+PLATFORM_API int debug_sync_cond_wait(cond_t *cond, mutex_t *mutex, const char *file, int line, const char *func);
+PLATFORM_API int debug_sync_cond_timedwait(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns, const char *file, int line,
                               const char *func);
-bool debug_sync_is_initialized(void);
+PLATFORM_API bool debug_sync_is_initialized(void);
 #endif
 
 /**
@@ -222,7 +223,7 @@ bool debug_sync_is_initialized(void);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void cond_on_signal(cond_t *cond);
+PLATFORM_API void cond_on_signal(cond_t *cond);
 #else
 #define cond_on_signal(cond) ((void)0)
 #endif
@@ -237,7 +238,7 @@ void cond_on_signal(cond_t *cond);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void cond_on_broadcast(cond_t *cond);
+PLATFORM_API void cond_on_broadcast(cond_t *cond);
 #else
 #define cond_on_broadcast(cond) ((void)0)
 #endif
@@ -255,7 +256,7 @@ void cond_on_broadcast(cond_t *cond);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void cond_log_state(const cond_t *cond, const char *file, int line, const char *func);
+PLATFORM_API void cond_log_state(const cond_t *cond, const char *file, int line, const char *func);
 #define LOG_COND_STATE(cond) cond_log_state(cond, __FILE__, __LINE__, __func__)
 #else
 #define LOG_COND_STATE(cond) ((void)0)

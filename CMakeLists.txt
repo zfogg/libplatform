@@ -9,6 +9,7 @@ endif()
 
 project(libplatform VERSION 0.1.34 LANGUAGES C)
 include(${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake)
 cmake_utils_configure_cache_launcher()
 
 option(LIBPLATFORM_BUILD_TESTS "Build libplatform tests" ON)
@@ -54,6 +55,7 @@ if(NOT LIBPLATFORM_UTF8PROC_TARGET OR NOT TARGET "${LIBPLATFORM_UTF8PROC_TARGET}
 endif()
 
 add_library(libplatform-objects OBJECT)
+cmake_utils_set_explicit_api(libplatform-objects)
 set_target_properties(libplatform-objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if(MSVC)
   target_compile_options(libplatform-objects PRIVATE /experimental:c11atomics)
@@ -72,9 +74,10 @@ if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
   target_compile_definitions(libplatform-objects PRIVATE _GNU_SOURCE)
 endif()
 if(BUILD_SHARED_LIBS)
-  target_compile_definitions(libplatform-objects PRIVATE BUILDING_LIBPLATFORM_DLL=1)
+  target_compile_definitions(libplatform-objects PRIVATE PLATFORM_BUILDING_DLL)
 else()
-  target_compile_definitions(libplatform-objects PRIVATE BUILDING_STATIC_LIB=1)
+  target_compile_definitions(libplatform-objects PRIVATE PLATFORM_STATIC)
+  target_compile_definitions(libplatform INTERFACE PLATFORM_STATIC)
 endif()
 target_sources(libplatform-objects PRIVATE
   lib/symbols.c
@@ -266,16 +269,13 @@ target_compile_definitions(libplatform-objects PRIVATE UTF8PROC_STATIC=1)
 if(CMAKE_C_COMPILER MATCHES "musl" OR CMAKE_C_COMPILER_TARGET MATCHES "musl")
   target_compile_definitions(libplatform-objects PRIVATE USE_MUSL=1)
 endif()
-set_target_properties(libplatform PROPERTIES OUTPUT_NAME platform WINDOWS_EXPORT_ALL_SYMBOLS TRUE)
+set_target_properties(libplatform PROPERTIES OUTPUT_NAME platform)
+cmake_utils_set_explicit_api(libplatform)
+if(BUILD_SHARED_LIBS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_options(libplatform PRIVATE "LINKER:--exclude-libs,ALL")
+endif()
 if(WIN32)
   target_link_libraries(libplatform PUBLIC dbghelp ws2_32)
-  if(MINGW)
-    # The shared target is assembled from an object library.  MinGW's linker
-    # must be told to export those object-library symbols explicitly; CMake's
-    # generated export list covers the MSVC path but does not populate the
-    # MinGW import library in this layout.
-    target_link_options(libplatform PRIVATE -Wl,--export-all-symbols)
-  endif()
 elseif(NOT EMSCRIPTEN)
   target_link_libraries(libplatform PUBLIC ${CMAKE_DL_LIBS})
 endif()

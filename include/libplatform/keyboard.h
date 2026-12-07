@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/keyboard.h
@@ -124,7 +125,7 @@ typedef enum {
  *
  * @ingroup platform
  */
-int keyboard_init(void);
+PLATFORM_API int keyboard_init(void);
 
 /**
  * @brief Cleanup keyboard input system and restore terminal
@@ -142,7 +143,7 @@ int keyboard_init(void);
  *
  * @ingroup platform
  */
-void keyboard_destroy(void);
+PLATFORM_API void keyboard_destroy(void);
 
 /**
  * @brief Read next keyboard input without blocking
@@ -178,9 +179,9 @@ void keyboard_destroy(void);
  *
  * @ingroup platform
  */
-keyboard_key_t keyboard_read_nonblocking(void);
+PLATFORM_API keyboard_key_t keyboard_read_nonblocking(void);
 /** Nonblocking readiness probe. Retains decoded events in order for the next reader. */
-bool keyboard_input_available(void);
+PLATFORM_API bool keyboard_input_available(void);
 
 /**
  * @brief Read keyboard input with timeout
@@ -191,7 +192,7 @@ bool keyboard_input_available(void);
  * is available, or after timeout if no input. Use this for event-driven
  * input handling where you want to wait for keypresses.
  */
-keyboard_key_t keyboard_read_with_timeout(uint32_t timeout_ms);
+PLATFORM_API keyboard_key_t keyboard_read_with_timeout(uint32_t timeout_ms);
 
 /* ============================================================================
  * Interactive Line Editing
@@ -313,17 +314,17 @@ typedef enum {
  *
  * @ingroup platform
  */
-keyboard_line_edit_result_t keyboard_read_line_interactive(keyboard_line_edit_opts_t *opts);
+PLATFORM_API keyboard_line_edit_result_t keyboard_read_line_interactive(keyboard_line_edit_opts_t *opts);
 /** Apply a decoded key without platform I/O. */
-keyboard_line_edit_result_t keyboard_apply_key(keyboard_line_edit_opts_t *opts);
+PLATFORM_API keyboard_line_edit_result_t keyboard_apply_key(keyboard_line_edit_opts_t *opts);
 
 /** @} */
 
 /** Background queries share the keyboard decoder when it owns terminal input. */
-bool keyboard_is_initialized(void);
+PLATFORM_API bool keyboard_is_initialized(void);
 /** Send an asynchronous background query if keyboard input is available and foreground-owned. */
-bool keyboard_request_background(void);
-bool keyboard_query_background(uint8_t *r, uint8_t *g, uint8_t *b);
+PLATFORM_API bool keyboard_request_background(void);
+PLATFORM_API bool keyboard_query_background(uint8_t *r, uint8_t *g, uint8_t *b);
 
 /** Incremental UTF-8 decoder. Zero-initialize; incomplete input never becomes text. */
 typedef struct {
@@ -333,27 +334,27 @@ typedef struct {
 
 /** Feed a byte or native special key. Invalid sequences are discarded; a new
  * starter or special key interrupts incomplete text and is processed normally. */
-keyboard_key_t keyboard_text_decode(keyboard_text_decoder_t *state, int input);
+PLATFORM_API keyboard_key_t keyboard_text_decode(keyboard_text_decoder_t *state, int input);
 
 /** Encode a text key to NUL-terminated UTF-8. Returns 0 for non-text keys. */
-size_t keyboard_text_encode(keyboard_key_t key, char text[UTF8_BUFFER_SIZE]);
+PLATFORM_API size_t keyboard_text_encode(keyboard_key_t key, char text[UTF8_BUFFER_SIZE]);
 
 /** Decode native UTF-16 console text. An unmatched surrogate is discarded;
  * a following ordinary character is preserved. Zero-initialize pending_high. */
-keyboard_key_t keyboard_text_utf16(uint16_t *pending_high, uint16_t unit);
+PLATFORM_API keyboard_key_t keyboard_text_utf16(uint16_t *pending_high, uint16_t unit);
 
 /** Decode a nonblocking UTF-8 byte stream and terminal escape sequences. */
-keyboard_key_t keyboard_stream_read(int (*read_byte)(void));
-void keyboard_stream_reset(void);
+PLATFORM_API keyboard_key_t keyboard_stream_read(int (*read_byte)(void));
+PLATFORM_API void keyboard_stream_reset(void);
 /** Decode available bytes and retain the next event without consuming it. */
-bool keyboard_stream_ready(int (*read_byte)(void));
+PLATFORM_API bool keyboard_stream_ready(int (*read_byte)(void));
 
 /** Last complete OSC 11 reply received from the terminal frontend. */
-uint64_t keyboard_stream_terminal_reply_ns(void);
+PLATFORM_API uint64_t keyboard_stream_terminal_reply_ns(void);
 
 /** Query through the normal input decoder, preserving unrelated keyboard input. */
-bool keyboard_stream_query_background(int (*read_byte)(void), bool (*send_query)(void), uint8_t *r, uint8_t *g,
+PLATFORM_API bool keyboard_stream_query_background(int (*read_byte)(void), bool (*send_query)(void), uint8_t *r, uint8_t *g,
                                       uint8_t *b);
 
 /** Most recently decoded OSC 11 reply, without reading or waiting for input. */
-bool keyboard_stream_background(uint8_t *r, uint8_t *g, uint8_t *b);
+PLATFORM_API bool keyboard_stream_background(uint8_t *r, uint8_t *g, uint8_t *b);

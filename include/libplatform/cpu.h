@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 #include <stdint.h>
 
@@ -12,4 +13,4 @@ enum {
   CPU_FEATURE_CRC32 = 1u << 5,
 };
 
-uint32_t platform_cpu_features(void);
+PLATFORM_API uint32_t platform_cpu_features(void);
