@@ -30,6 +30,8 @@ PLATFORM_API size_t platform_strlcpy(char *dst, const char *src, size_t size);
 PLATFORM_API int platform_strncpy(char *dst, size_t dst_size, const char *src, size_t count);
 PLATFORM_API char *platform_strtok_r(char *str, const char *delim, char **saveptr);
 
+PLATFORM_API void escape_ascii(const char *str, const char *escape_char, char *out_buffer, size_t out_buffer_size);
+
 PLATFORM_API bool validate_shell_safe(const char *str, const char *allowed_chars);
 PLATFORM_API bool escape_path_for_shell(const char *path, char *out_buffer, size_t out_buffer_size);
 
