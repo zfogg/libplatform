@@ -16,7 +16,6 @@
 #define DEBUG_MEMORY_LINE_BUFFER_SIZE 32
 #define DEBUG_MEMORY_COUNT_BUFFER_SIZE 32
 
-#include <libplatform/debug/stats.h>
 /**
  * @file memory.c
  * @ingroup debug_util
@@ -239,18 +238,14 @@ static bool acquire_mutex_with_polling(mutex_t *mutex, int timeout_ms) {
 
 // Helper: Capture thread name from named registry
 static void capture_thread_name(uint64_t tid, char *thread_name_buf, size_t buf_size) {
-  // Check if this is the main thread (saved during initialization)
-  uint64_t main_tid = debug_stats_get_main_thread_id();
-  if (main_tid != 0 && tid == main_tid) {
-    safe_snprintf(thread_name_buf, buf_size, "thread/main");
-    return;
-  }
-
   named_metadata_t metadata;
-  if (named_metadata_copy((uintptr_t)tid, &metadata))
-    safe_snprintf(thread_name_buf, buf_size, "thread/%s", metadata.name);
-  else
+  if (named_metadata_copy((uintptr_t)tid, &metadata)) {
+    // The named registry appends .0 to an unparented thread name.
+    const char *name = strcmp(metadata.name, "main.0") == 0 ? "main" : metadata.name;
+    safe_snprintf(thread_name_buf, buf_size, "thread/%s", name);
+  } else {
     safe_snprintf(thread_name_buf, buf_size, "thread/0x%tx", (ptrdiff_t)tid);
+  }
 }
 
 static bool should_ignore_allocation(const char *file, int line, uint64_t tid, size_t size) {
