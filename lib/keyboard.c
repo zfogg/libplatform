@@ -403,25 +403,113 @@ bool keyboard_stream_background(uint8_t *r, uint8_t *g, uint8_t *b) {
   return true;
 }
 
+static bool line_edit_space(unsigned char ch) {
+  return ch == ' ' || (ch >= '\t' && ch <= '\r');
+}
+
+static size_t line_edit_previous(const char *text, size_t cursor) {
+  while (cursor) {
+    if (((unsigned char)text[--cursor] & 0xc0) != 0x80)
+      break;
+  }
+  return cursor;
+}
+
+static size_t line_edit_next(const char *text, size_t cursor, size_t length) {
+  if (cursor < length) {
+    do {
+      ++cursor;
+    } while (cursor < length && ((unsigned char)text[cursor] & 0xc0) == 0x80);
+  }
+  return cursor;
+}
+
+static bool line_edit_valid(const char *text, size_t length, size_t cursor) {
+  if (memchr(text, '\0', length + 1) != text + length || ((unsigned char)text[cursor] & 0xc0) == 0x80)
+    return false;
+  for (size_t offset = 0; offset < length;) {
+    size_t remaining = length - offset;
+    utf8proc_int32_t codepoint;
+    utf8proc_ssize_t width = utf8proc_iterate((const utf8proc_uint8_t *)text + offset,
+                                            remaining < UTF8_MAX_BYTES ? (utf8proc_ssize_t)remaining : UTF8_MAX_BYTES,
+                                            &codepoint);
+    if (width <= 0)
+      return false;
+    offset += (size_t)width;
+  }
+  return true;
+}
+
 keyboard_line_edit_result_t keyboard_apply_key(keyboard_line_edit_opts_t *opts) {
-  if (!opts || !opts->buffer || !opts->len || !opts->cursor || !opts->max_len || *opts->len >= opts->max_len ||
+  if (!opts || !opts->buffer || !opts->len || !opts->cursor || *opts->len >= opts->max_len ||
       *opts->cursor > *opts->len || opts->key == KEY_NONE)
     return LINE_EDIT_NO_INPUT;
+
+  char *text = opts->buffer;
+  size_t length = *opts->len;
+  size_t cursor = *opts->cursor;
+  if (!line_edit_valid(text, length, cursor))
+    return LINE_EDIT_NO_INPUT;
+
   keyboard_key_t key = opts->key;
   if (key == '\r' || key == '\n')
     return LINE_EDIT_ACCEPTED;
-  if (key == KEY_ESCAPE || key == 3 || ((key == 8 || key == 127 || key == 23) && !*opts->len))
+  if (key == KEY_ESCAPE || key == 3 || ((key == 8 || key == 127 || key == 23) && !length))
     return LINE_EDIT_CANCELLED;
-  if (key == 8 || key == 127 || key == KEY_DELETE) {
-    if (*opts->cursor) {
-      memmove(opts->buffer + *opts->cursor - 1, opts->buffer + *opts->cursor, *opts->len - *opts->cursor + 1);
-      --*opts->cursor;
-      --*opts->len;
+
+  size_t start = cursor, end = cursor;
+  switch ((unsigned)key) {
+  case KEY_HOME:
+    cursor = 0;
+    break;
+  case KEY_END:
+    cursor = length;
+    break;
+  case KEY_LEFT:
+    cursor = line_edit_previous(text, cursor);
+    break;
+  case KEY_RIGHT:
+    cursor = line_edit_next(text, cursor, length);
+    break;
+  case 8:
+  case 127:
+    start = line_edit_previous(text, cursor);
+    break;
+  case KEY_DELETE:
+    end = line_edit_next(text, cursor, length);
+    break;
+  case 23:
+    while (start && line_edit_space((unsigned char)text[start - 1]))
+      start = line_edit_previous(text, start);
+    while (start && !line_edit_space((unsigned char)text[start - 1]))
+      start = line_edit_previous(text, start);
+    break;
+  case KEY_CTRL_DELETE:
+    while (end < length && !line_edit_space((unsigned char)text[end]))
+      end = line_edit_next(text, end, length);
+    while (end < length && line_edit_space((unsigned char)text[end]))
+      ++end;
+    break;
+  default:
+    if (key == '\t' || (key >= KEY_SPACE && key < KEY_UP)) {
+      char encoded[UTF8_BUFFER_SIZE];
+      size_t bytes = keyboard_text_encode(key, encoded);
+      if (bytes && bytes < opts->max_len - length) {
+        memmove(text + cursor + bytes, text + cursor, length - cursor + 1);
+        memcpy(text + cursor, encoded, bytes);
+        cursor += bytes;
+        length += bytes;
+      }
     }
-  } else if (key >= 32 && key < 0x110000) {
-    memmove(opts->buffer + *opts->cursor + 1, opts->buffer + *opts->cursor, *opts->len - *opts->cursor + 1);
-    opts->buffer[(*opts->cursor)++] = (char)key;
-    ++*opts->len;
+    break;
   }
+
+  if (start != end) {
+    memmove(text + start, text + end, length - end + 1);
+    length -= end - start;
+    cursor = start;
+  }
+  *opts->len = length;
+  *opts->cursor = cursor;
   return LINE_EDIT_CONTINUE;
 }
