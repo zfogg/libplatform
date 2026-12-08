@@ -135,7 +135,7 @@ typedef enum {
  * @param context Caller state passed through to validate.
  * @return Validation, input failure (including cancellation), or exhaustion.
  */
-platform_prompt_result_t platform_prompt_question_with_retry(const char *prompt, char *buffer, size_t max_len,
+PLATFORM_API platform_prompt_result_t platform_prompt_question_with_retry(const char *prompt, char *buffer, size_t max_len,
                                                              prompt_opts_t opts, unsigned max_attempts,
                                                              platform_prompt_validator_t validate, void *context);
 
