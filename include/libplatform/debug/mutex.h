@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file debug/mutex.h
@@ -49,23 +50,23 @@ typedef struct {
  * @param mutex_key Pointer to mutex (used as unique ID)
  * @param mutex_name Human-readable name of mutex
  */
-void mutex_stack_push_pending(uintptr_t mutex_key, const char *mutex_name);
+PLATFORM_API void mutex_stack_push_pending(uintptr_t mutex_key, const char *mutex_name);
 
 /** Record an already acquired lock without publishing a transient pending wait. */
-void mutex_stack_push_locked(uintptr_t mutex_key, const char *mutex_name);
+PLATFORM_API void mutex_stack_push_locked(uintptr_t mutex_key, const char *mutex_name);
 
 /**
  * @brief Mark the top of the current thread's lock stack as LOCKED
  * (transitions PENDING -> LOCKED)
  * @param mutex_key Pointer to mutex (must match most recent pending push)
  */
-void mutex_stack_mark_locked(uintptr_t mutex_key);
+PLATFORM_API void mutex_stack_mark_locked(uintptr_t mutex_key);
 
 /**
  * @brief Pop the top mutex from the current thread's lock stack (unlock)
  * @param mutex_key Pointer to mutex (used for validation)
  */
-void mutex_stack_pop(uintptr_t mutex_key);
+PLATFORM_API void mutex_stack_pop(uintptr_t mutex_key);
 
 /**
  * @brief Get the current thread's lock stack
@@ -73,7 +74,7 @@ void mutex_stack_pop(uintptr_t mutex_key);
  * @param max_entries Maximum number of entries to return
  * @return Number of entries in the stack (may be > max_entries if truncated)
  */
-int mutex_stack_get_current(mutex_stack_entry_t *out_entries, int max_entries);
+PLATFORM_API int mutex_stack_get_current(mutex_stack_entry_t *out_entries, int max_entries);
 
 /**
  * @brief Get all threads' lock stacks for deadlock analysis
@@ -85,12 +86,12 @@ int mutex_stack_get_current(mutex_stack_entry_t *out_entries, int max_entries);
  * @param out_thread_count Number of threads with lock stacks
  * @return 0 on success, -1 on error
  */
-int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_stack_counts, int *out_thread_count);
+PLATFORM_API int mutex_stack_get_all_threads(mutex_stack_entry_t ***out_stacks, int **out_stack_counts, int *out_thread_count);
 
 /**
  * @brief Free memory allocated by mutex_stack_get_all_threads()
  */
-void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks, int *stack_counts, int thread_count);
+PLATFORM_API void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks, int *stack_counts, int thread_count);
 
 /**
  * @brief Detect and log circular wait deadlocks
@@ -102,7 +103,7 @@ void mutex_stack_free_all_threads(mutex_stack_entry_t **stacks, int *stack_count
  * Logs detailed deadlock information with thread IDs, mutex names, and stack traces.
  * Called periodically by debug thread (~100ms interval).
  */
-void mutex_stack_detect_deadlocks(void);
+PLATFORM_API void mutex_stack_detect_deadlocks(void);
 
 /** Nonblocking diagnostic summary; no logging or application locks. */
 /**
@@ -121,25 +122,25 @@ typedef struct {
   uint64_t span_start_unix_ns;
   bool context_valid, context_sampled;
 } mutex_wait_snapshot_t;
-bool mutex_stack_try_snapshot(mutex_wait_snapshot_t *waits, size_t capacity, size_t *count, bool *limited);
+PLATFORM_API bool mutex_stack_try_snapshot(mutex_wait_snapshot_t *waits, size_t capacity, size_t *count, bool *limited);
 
 /**
  * @brief Initialize mutex stack system
  * @return 0 on success, -1 on error
  */
-int mutex_stack_init(void);
+PLATFORM_API int mutex_stack_init(void);
 
 /**
  * @brief Cleanup mutex stack system
  */
-void mutex_stack_cleanup(void);
+PLATFORM_API void mutex_stack_cleanup(void);
 
 /**
  * @brief Cleanup TLS stack for current thread
  * Explicitly frees the thread-local mutex stack. Used to prevent leaks
  * when TLS destructors might not run reliably (e.g., before TLS key deletion).
  */
-void mutex_stack_cleanup_current_thread(void);
+PLATFORM_API void mutex_stack_cleanup_current_thread(void);
 
 #ifdef __cplusplus
 }

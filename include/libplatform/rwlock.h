@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/rwlock.h
@@ -33,6 +34,7 @@
 #include <libplatform/atomic.h>
 
 #ifdef _WIN32
+#include <winsock2.h>
 #include <windows.h>
 /**
  * @brief Read-write lock type (POSIX: pthread_rwlock_t with debug tracking)
@@ -99,7 +101,7 @@ extern "C" {
  *
  * @ingroup platform
  */
-int rwlock_init(rwlock_t *lock, const char *name);
+PLATFORM_API int rwlock_init(rwlock_t *lock, const char *name);
 
 /**
  * @brief Destroy a read-write lock
@@ -111,7 +113,7 @@ int rwlock_init(rwlock_t *lock, const char *name);
  *
  * @ingroup platform
  */
-int rwlock_destroy(rwlock_t *lock);
+PLATFORM_API int rwlock_destroy(rwlock_t *lock);
 
 /**
  * @brief Hook called when a read lock is successfully acquired
@@ -123,7 +125,7 @@ int rwlock_destroy(rwlock_t *lock);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void rwlock_on_rdlock(rwlock_t *rwlock);
+PLATFORM_API void rwlock_on_rdlock(rwlock_t *rwlock);
 #else
 #define rwlock_on_rdlock(rwlock) ((void)0)
 #endif
@@ -138,7 +140,7 @@ void rwlock_on_rdlock(rwlock_t *rwlock);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void rwlock_on_wrlock(rwlock_t *rwlock);
+PLATFORM_API void rwlock_on_wrlock(rwlock_t *rwlock);
 #else
 #define rwlock_on_wrlock(rwlock) ((void)0)
 #endif
@@ -153,7 +155,7 @@ void rwlock_on_wrlock(rwlock_t *rwlock);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void rwlock_on_unlock(rwlock_t *rwlock);
+PLATFORM_API void rwlock_on_unlock(rwlock_t *rwlock);
 #else
 #define rwlock_on_unlock(rwlock) ((void)0)
 #endif
@@ -171,7 +173,7 @@ void rwlock_on_unlock(rwlock_t *rwlock);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void rwlock_log_state(const rwlock_t *rwlock, const char *file, int line, const char *func);
+PLATFORM_API void rwlock_log_state(const rwlock_t *rwlock, const char *file, int line, const char *func);
 #define LOG_RWLOCK_STATE(rwlock) rwlock_log_state(rwlock, __FILE__, __LINE__, __func__)
 #else
 #define LOG_RWLOCK_STATE(rwlock) ((void)0)
@@ -186,7 +188,7 @@ void rwlock_log_state(const rwlock_t *rwlock, const char *file, int line, const 
  *
  * @ingroup platform
  */
-int rwlock_init_impl(rwlock_t *lock);
+PLATFORM_API int rwlock_init_impl(rwlock_t *lock);
 
 /**
  * @brief Destroy a read-write lock (implementation function)
@@ -197,7 +199,7 @@ int rwlock_init_impl(rwlock_t *lock);
  *
  * @ingroup platform
  */
-int rwlock_destroy_impl(rwlock_t *lock);
+PLATFORM_API int rwlock_destroy_impl(rwlock_t *lock);
 
 /**
  * @brief Acquire a read lock (implementation function)
@@ -212,10 +214,10 @@ int rwlock_destroy_impl(rwlock_t *lock);
  *
  * @ingroup platform
  */
-int rwlock_rdlock_impl(rwlock_t *lock);
+PLATFORM_API int rwlock_rdlock_impl(rwlock_t *lock);
 
 /** Try a shared lock without waiting. Contention succeeds with *acquired = false. */
-int rwlock_tryrdlock(rwlock_t *lock, bool *acquired);
+PLATFORM_API int rwlock_tryrdlock(rwlock_t *lock, bool *acquired);
 
 /**
  * @brief Acquire a write lock (implementation function)
@@ -230,7 +232,7 @@ int rwlock_tryrdlock(rwlock_t *lock, bool *acquired);
  *
  * @ingroup platform
  */
-int rwlock_wrlock_impl(rwlock_t *lock);
+PLATFORM_API int rwlock_wrlock_impl(rwlock_t *lock);
 
 /**
  * @brief Release a read lock (implementation function)
@@ -244,7 +246,7 @@ int rwlock_wrlock_impl(rwlock_t *lock);
  *
  * @ingroup platform
  */
-int rwlock_rdunlock_impl(rwlock_t *lock);
+PLATFORM_API int rwlock_rdunlock_impl(rwlock_t *lock);
 
 /**
  * @brief Release a write lock (implementation function)
@@ -258,7 +260,7 @@ int rwlock_rdunlock_impl(rwlock_t *lock);
  *
  * @ingroup platform
  */
-int rwlock_wrunlock_impl(rwlock_t *lock);
+PLATFORM_API int rwlock_wrunlock_impl(rwlock_t *lock);
 
 /**
  * @name Read-Write Lock Macros

@@ -45,6 +45,7 @@
  */
 
 #pragma once
+#include <libplatform/api.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -60,7 +61,7 @@ extern "C" {
 /**
  * @brief Init the lifecycle of the debug memory module
  */
-void debug_memory_ensure_init(void);
+PLATFORM_API void debug_memory_ensure_init(void);
 
 #if defined(DEBUG_MEMORY)
 
@@ -75,7 +76,7 @@ void debug_memory_ensure_init(void);
  *
  * @note This setting is global and not thread-safe to modify
  */
-void debug_memory_set_quiet_mode(bool quiet);
+PLATFORM_API void debug_memory_set_quiet_mode(bool quiet);
 
 /**
  * @brief Print a detailed memory usage report to stderr
@@ -116,15 +117,15 @@ void debug_memory_set_quiet_mode(bool quiet);
  * @param writer Callback receiving the complete report, or NULL to use stderr.
  * @param user_data Opaque callback data.
  */
-void debug_memory_set_report_writer(debug_memory_report_writer_fn writer, void *user_data);
+PLATFORM_API void debug_memory_set_report_writer(debug_memory_report_writer_fn writer, void *user_data);
 
 /**
  * @brief Configures source roots used when recording allocation locations.
  * @param owned_dirs NULL-terminated application-owned source directories.
  */
-void debug_memory_set_owned_source_dirs(const char *const *owned_dirs);
+PLATFORM_API void debug_memory_set_owned_source_dirs(const char *const *owned_dirs);
 
-void debug_memory_report(bool colors);
+PLATFORM_API void debug_memory_report(bool colors);
 
 /**
  * @brief Allocate memory with debug tracking
@@ -142,7 +143,7 @@ void debug_memory_report(bool colors);
  * @note Recursion-safe: nested calls fall through to standard malloc
  * @note Source paths are normalized to project-relative paths for display
  */
-void *debug_malloc(size_t size, const char *file, int line);
+PLATFORM_API void *debug_malloc(size_t size, const char *file, int line);
 
 /**
  * @brief Allocate zeroed memory with debug tracking
@@ -160,7 +161,7 @@ void *debug_malloc(size_t size, const char *file, int line);
  * @note Thread-safe: uses mutex for list access, atomics for statistics
  * @note Recursion-safe: nested calls fall through to standard calloc
  */
-void *debug_calloc(size_t count, size_t size, const char *file, int line);
+PLATFORM_API void *debug_calloc(size_t count, size_t size, const char *file, int line);
 
 /**
  * @brief Reallocate memory with debug tracking
@@ -188,7 +189,7 @@ void *debug_calloc(size_t count, size_t size, const char *file, int line);
  * @note Recursion-safe: nested calls fall through to standard realloc
  * @note Updates peak usage if the reallocation causes a new high water mark
  */
-void *debug_realloc(void *ptr, size_t size, const char *file, int line);
+PLATFORM_API void *debug_realloc(void *ptr, size_t size, const char *file, int line);
 
 /**
  * @brief Free memory with debug tracking
@@ -210,7 +211,7 @@ void *debug_realloc(void *ptr, size_t size, const char *file, int line);
  * @note On Windows, handles aligned allocations via `_aligned_free()`
  * @note Logs warning with backtrace if freeing untracked pointer
  */
-void debug_free(void *ptr, const char *file, int line);
+PLATFORM_API void debug_free(void *ptr, const char *file, int line);
 
 /**
  * @brief Track an aligned allocation made outside the debug allocator
@@ -238,7 +239,7 @@ void debug_free(void *ptr, const char *file, int line);
  * debug_free(aligned_buf, __FILE__, __LINE__);  // Uses _aligned_free on Windows
  * @endcode
  */
-void debug_track_aligned(void *ptr, size_t size, const char *file, int line);
+PLATFORM_API void debug_track_aligned(void *ptr, size_t size, const char *file, int line);
 
 #else /* !DEBUG_MEMORY - Provide stub implementations */
 

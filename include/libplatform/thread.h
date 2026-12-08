@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/thread.h
@@ -117,7 +118,7 @@ typedef struct {
  *
  * @internal
  */
-void *thread_wrapper_impl(void *arg);
+PLATFORM_API void *thread_wrapper_impl(void *arg);
 
 // ============================================================================
 // Thread Functions
@@ -140,7 +141,7 @@ void *thread_wrapper_impl(void *arg);
  *
  * @ingroup platform
  */
-int platform_thread_create(platform_thread_t *thread, const char *name, void *(*func)(void *), void *arg);
+PLATFORM_API int platform_thread_create(platform_thread_t *thread, const char *name, void *(*func)(void *), void *arg);
 
 /**
  * @brief Wait for a thread to complete (blocking)
@@ -152,14 +153,14 @@ int platform_thread_create(platform_thread_t *thread, const char *name, void *(*
  *
  * @ingroup platform
  */
-int thread_join(platform_thread_t *thread, void **retval);
+PLATFORM_API int thread_join(platform_thread_t *thread, void **retval);
 
 /**
  * @brief Detach a thread so its resources are reclaimed when it exits
  * @param thread Pointer to thread handle
  * @return 0 on success, non-zero on failure
  */
-int thread_detach(platform_thread_t *thread);
+PLATFORM_API int thread_detach(platform_thread_t *thread);
 
 /**
  * @brief Wait for a thread to complete with timeout
@@ -173,7 +174,7 @@ int thread_detach(platform_thread_t *thread);
  *
  * @ingroup platform
  */
-int thread_join_timeout(platform_thread_t *thread, void **retval, uint64_t timeout_ns);
+PLATFORM_API int thread_join_timeout(platform_thread_t *thread, void **retval, uint64_t timeout_ns);
 
 /**
  * @brief Exit the current thread
@@ -184,7 +185,7 @@ int thread_join_timeout(platform_thread_t *thread, void **retval, uint64_t timeo
  *
  * @ingroup platform
  */
-void thread_exit(void *retval);
+PLATFORM_API void thread_exit(void *retval);
 
 /**
  * @brief Get the current thread's ID
@@ -194,7 +195,7 @@ void thread_exit(void *retval);
  *
  * @ingroup platform
  */
-thread_id_t thread_self(void);
+PLATFORM_API thread_id_t thread_self(void);
 
 /**
  * @brief Compare two thread IDs for equality
@@ -204,7 +205,7 @@ thread_id_t thread_self(void);
  *
  * @ingroup platform
  */
-int thread_equal(thread_id_t t1, thread_id_t t2);
+PLATFORM_API int thread_equal(thread_id_t t1, thread_id_t t2);
 
 /**
  * @brief Get the current thread's unique numeric ID
@@ -215,7 +216,7 @@ int thread_equal(thread_id_t t1, thread_id_t t2);
  *
  * @ingroup platform
  */
-uint64_t thread_current_id(void);
+PLATFORM_API uint64_t thread_current_id(void);
 
 /**
  * @brief Check if a thread handle has been initialized
@@ -224,7 +225,7 @@ uint64_t thread_current_id(void);
  *
  * @ingroup platform
  */
-bool thread_is_initialized(platform_thread_t *thread);
+PLATFORM_API bool thread_is_initialized(platform_thread_t *thread);
 
 /**
  * @brief Initialize a thread handle to an uninitialized state
@@ -235,11 +236,11 @@ bool thread_is_initialized(platform_thread_t *thread);
  *
  * @ingroup platform
  */
-void thread_init(platform_thread_t *thread);
+PLATFORM_API void thread_init(platform_thread_t *thread);
 
-int thread_set_realtime_priority(void);
+PLATFORM_API int thread_set_realtime_priority(void);
 
-int thread_create_or_fail(platform_thread_t *thread, void *(*func)(void *), void *arg, const char *thread_name,
+PLATFORM_API int thread_create_or_fail(platform_thread_t *thread, void *(*func)(void *), void *arg, const char *thread_name,
                           const char *client_id);
 
 /**
@@ -310,7 +311,7 @@ int thread_create_or_fail(platform_thread_t *thread, void *(*func)(void *), void
  *
  * @ingroup platform
  */
-int platform_tls_key_create(tls_key_t *key, void (*destructor)(void *));
+PLATFORM_API int platform_tls_key_create(tls_key_t *key, void (*destructor)(void *));
 
 /**
  * @brief Delete a thread-local storage key
@@ -322,7 +323,7 @@ int platform_tls_key_create(tls_key_t *key, void (*destructor)(void *));
  *
  * @ingroup platform
  */
-int platform_tls_key_delete(tls_key_t key);
+PLATFORM_API int platform_tls_key_delete(tls_key_t key);
 
 /**
  * @brief Get thread-local value for a key
@@ -334,7 +335,7 @@ int platform_tls_key_delete(tls_key_t key);
  *
  * @ingroup platform
  */
-void *platform_tls_get(tls_key_t key);
+PLATFORM_API void *platform_tls_get(tls_key_t key);
 
 /**
  * @brief Set thread-local value for a key
@@ -346,7 +347,7 @@ void *platform_tls_get(tls_key_t key);
  *
  * @ingroup platform
  */
-int platform_tls_set(tls_key_t key, void *value);
+PLATFORM_API int platform_tls_set(tls_key_t key, void *value);
 
 #ifdef __cplusplus
 }

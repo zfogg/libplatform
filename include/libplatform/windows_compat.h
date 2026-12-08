@@ -24,6 +24,7 @@
 // Include wchar.h first to get the proper declaration with dllimport
 #include <wchar.h>
 
+#include <winsock2.h>
 #include <windows.h>
 // Capture SDK values before undefining names used by the application error enum.
 // Enum constants preserve the expanded values; macro aliases would expand only

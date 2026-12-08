@@ -1,6 +1,6 @@
 #pragma once
-
 #include <libplatform/api.h>
+
 
 #ifdef _WIN32
 
@@ -85,16 +85,16 @@ extern "C" {
  */
 
 /** @brief Pointer to argument of current option (for options requiring arguments) */
-extern LIBPLATFORM_API char *optarg;
+extern PLATFORM_API char *optarg;
 
 /** @brief Index of next argument to process */
-extern LIBPLATFORM_API int optind;
+extern PLATFORM_API int optind;
 
 /** @brief Error flag (non-zero to print errors, zero to suppress) */
-extern LIBPLATFORM_API int opterr;
+extern PLATFORM_API int opterr;
 
 /** @brief Current option character being processed */
-extern LIBPLATFORM_API int optopt;
+extern PLATFORM_API int optopt;
 
 /** @} */
 
@@ -154,7 +154,7 @@ struct option {
  * }
  * @endcode
  */
-int getopt(int argc, char *const argv[], const char *optstring);
+PLATFORM_API int getopt(int argc, char *const argv[], const char *optstring);
 
 /**
  * @brief Parse command-line options including long options (POSIX getopt_long)
@@ -186,7 +186,7 @@ int getopt(int argc, char *const argv[], const char *optstring);
  * }
  * @endcode
  */
-int getopt_long(int argc, char *const argv[], const char *optstring, const struct option *longopts, int *longindex);
+PLATFORM_API int getopt_long(int argc, char *const argv[], const char *optstring, const struct option *longopts, int *longindex);
 
 #ifdef __cplusplus
 }

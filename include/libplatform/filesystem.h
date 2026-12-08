@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 #include <libplatform/system.h>
 #include <stdio.h>
@@ -62,9 +63,9 @@ typedef struct {
 } platform_application_config_t;
 
 /** Configure the application identity used by per-user platform directories. */
-int platform_set_application_config(const platform_application_config_t *config);
+PLATFORM_API int platform_set_application_config(const platform_application_config_t *config);
 /** Return the currently configured application identity. */
-const platform_application_config_t *platform_application_config(void);
+PLATFORM_API const platform_application_config_t *platform_application_config(void);
 #include <sys/types.h>
 #include <stdint.h>
 
@@ -285,7 +286,7 @@ typedef struct {
  *
  * @ingroup platform
  */
-int platform_stat(const char *path, platform_stat_t *stat_out);
+PLATFORM_API int platform_stat(const char *path, platform_stat_t *stat_out);
 
 /**
  * @brief Check if a path is a regular file
@@ -302,7 +303,7 @@ int platform_stat(const char *path, platform_stat_t *stat_out);
  *
  * @ingroup platform
  */
-int platform_is_regular_file(const char *path);
+PLATFORM_API int platform_is_regular_file(const char *path);
 
 /**
  * @brief Check if a path is a directory
@@ -319,7 +320,7 @@ int platform_is_regular_file(const char *path);
  *
  * @ingroup platform
  */
-int platform_is_directory(const char *path);
+PLATFORM_API int platform_is_directory(const char *path);
 
 // ============================================================================
 // Directory Management
@@ -352,7 +353,7 @@ int platform_is_directory(const char *path);
  *
  * @ingroup platform
  */
-int platform_mkdir(const char *path, int mode);
+PLATFORM_API int platform_mkdir(const char *path, int mode);
 
 /**
  * @brief Create directories recursively (mkdir -p equivalent)
@@ -381,7 +382,7 @@ int platform_mkdir(const char *path, int mode);
  *
  * @ingroup platform
  */
-int platform_mkdir_recursive(const char *path, int mode);
+PLATFORM_API int platform_mkdir_recursive(const char *path, int mode);
 
 /**
  * @brief Create a temporary directory with a given prefix
@@ -401,7 +402,7 @@ int platform_mkdir_recursive(const char *path, int mode);
  *
  * @ingroup platform
  */
-int platform_mkdtemp(char *path_out, size_t path_size, const char *prefix);
+PLATFORM_API int platform_mkdtemp(char *path_out, size_t path_size, const char *prefix);
 
 /**
  * @brief Recursively delete a directory and all its contents
@@ -420,7 +421,7 @@ int platform_mkdtemp(char *path_out, size_t path_size, const char *prefix);
  *
  * @ingroup platform
  */
-int platform_rmdir_recursive(const char *path);
+PLATFORM_API int platform_rmdir_recursive(const char *path);
 
 /**
  * @brief Directory entry information for platform_dir_foreach()
@@ -447,7 +448,7 @@ typedef bool (*platform_dir_foreach_cb)(const platform_dir_entry_t *entry, void 
  * @return ASCIICHAT_OK on success, error code if directory cannot be opened
  * @ingroup platform
  */
-int platform_dir_foreach(const char *path, platform_dir_foreach_cb callback, void *user_data);
+PLATFORM_API int platform_dir_foreach(const char *path, platform_dir_foreach_cb callback, void *user_data);
 
 // ============================================================================
 // Temporary Files
@@ -469,7 +470,7 @@ int platform_dir_foreach(const char *path, platform_dir_foreach_cb callback, voi
  *
  * @ingroup platform
  */
-int platform_create_temp_file(char *path_out, size_t path_size, const char *prefix, int *fd);
+PLATFORM_API int platform_create_temp_file(char *path_out, size_t path_size, const char *prefix, int *fd);
 
 /**
  * @brief Delete a temporary file
@@ -479,7 +480,7 @@ int platform_create_temp_file(char *path_out, size_t path_size, const char *pref
  *
  * @ingroup platform
  */
-int platform_delete_temp_file(const char *path);
+PLATFORM_API int platform_delete_temp_file(const char *path);
 
 /**
  * @brief Open a temporary file for writing
@@ -501,7 +502,7 @@ int platform_delete_temp_file(const char *path);
  *
  * @ingroup platform
  */
-int platform_temp_file_open(const char *name, const char *path, int *fd_out);
+PLATFORM_API int platform_temp_file_open(const char *name, const char *path, int *fd_out);
 
 // ============================================================================
 // File Truncation
@@ -525,7 +526,7 @@ int platform_temp_file_open(const char *name, const char *path, int *fd_out);
  *
  * @ingroup platform
  */
-int platform_truncate_file(const char *path, size_t size);
+PLATFORM_API int platform_truncate_file(const char *path, size_t size);
 
 // ============================================================================
 // Path Utilities
@@ -543,7 +544,7 @@ int platform_truncate_file(const char *path, size_t size);
  *
  * @ingroup platform
  */
-bool platform_path_is_absolute(const char *path);
+PLATFORM_API bool platform_path_is_absolute(const char *path);
 
 /**
  * @brief Get the path separator character for current platform
@@ -552,7 +553,7 @@ bool platform_path_is_absolute(const char *path);
  *
  * @ingroup platform
  */
-char platform_path_get_separator(void);
+PLATFORM_API char platform_path_get_separator(void);
 
 /**
  * @brief Normalize and validate a file path
@@ -566,7 +567,7 @@ char platform_path_get_separator(void);
  *
  * @ingroup platform
  */
-int platform_path_normalize(const char *input, char *output, size_t output_size);
+PLATFORM_API int platform_path_normalize(const char *input, char *output, size_t output_size);
 
 // ============================================================================
 // Key File Security
@@ -587,7 +588,7 @@ int platform_path_normalize(const char *input, char *output, size_t output_size)
  *
  * @ingroup platform
  */
-int platform_validate_key_file_permissions(const char *key_path);
+PLATFORM_API int platform_validate_key_file_permissions(const char *key_path);
 
 // ============================================================================
 // Config File Search
@@ -674,7 +675,7 @@ typedef struct {
  *
  * @ingroup platform
  */
-int platform_find_config_file(const char *filename, config_file_list_t *list_out);
+PLATFORM_API int platform_find_config_file(const char *filename, config_file_list_t *list_out);
 
 /**
  * @brief Free config file list resources
@@ -690,7 +691,7 @@ int platform_find_config_file(const char *filename, config_file_list_t *list_out
  *
  * @ingroup platform
  */
-void config_file_list_destroy(config_file_list_t *list);
+PLATFORM_API void config_file_list_destroy(config_file_list_t *list);
 
 // ============================================================================
 // Home and Config Directory Discovery
@@ -710,7 +711,7 @@ void config_file_list_destroy(config_file_list_t *list);
  *
  * @ingroup platform
  */
-const char *platform_get_home_dir(void);
+PLATFORM_API const char *platform_get_home_dir(void);
 
 /**
  * @brief Get the application configuration directory
@@ -738,7 +739,7 @@ const char *platform_get_home_dir(void);
  *
  * @ingroup platform
  */
-char *platform_get_config_dir(void);
+PLATFORM_API char *platform_get_config_dir(void);
 
 /**
  * @brief Get the application data directory
@@ -765,7 +766,7 @@ char *platform_get_config_dir(void);
  *
  * @ingroup platform
  */
-char *platform_get_data_dir(void);
+PLATFORM_API char *platform_get_data_dir(void);
 
 /**
  * @brief Get application data directory candidates
@@ -787,14 +788,14 @@ char *platform_get_data_dir(void);
  * @note An unavailable platform directory is represented by an empty list.
  * @note Caller must release the list with platform_directory_list_destroy().
  */
-int platform_get_data_dir_candidates(const char *install_prefix, platform_directory_list_t *list_out);
+PLATFORM_API int platform_get_data_dir_candidates(const char *install_prefix, platform_directory_list_t *list_out);
 
 /**
  * @brief Release paths returned by platform_get_data_dir_candidates()
  *
  * @param list List to release; may be NULL
  */
-void platform_directory_list_destroy(platform_directory_list_t *list);
+PLATFORM_API void platform_directory_list_destroy(platform_directory_list_t *list);
 
 // ============================================================================
 // File I/O Operations
@@ -808,7 +809,7 @@ void platform_directory_list_destroy(platform_directory_list_t *list);
  * @param ... Variable arguments (mode for PLATFORM_O_CREAT)
  * @return File descriptor, or -1 on error
  */
-int platform_open(const char *name, const char *pathname, int flags, ...);
+PLATFORM_API int platform_open(const char *name, const char *pathname, int flags, ...);
 
 /**
  * @brief Safe file open stream (fopen replacement)
@@ -817,13 +818,13 @@ int platform_open(const char *name, const char *pathname, int flags, ...);
  * @param mode Open mode string (e.g., "r", "w", "rb")
  * @return FILE pointer, or NULL on error
  */
-FILE *platform_fopen(const char *name, const char *filename, const char *mode);
+PLATFORM_API FILE *platform_fopen(const char *name, const char *filename, const char *mode);
 
 /**
  * @brief Create a temporary file (tmpfile replacement)
  * @return FILE pointer, or NULL on error
  */
-FILE *platform_tmpfile(void);
+PLATFORM_API FILE *platform_tmpfile(void);
 
 /**
  * @brief Convert file descriptor to stream (fdopen replacement)
@@ -832,7 +833,7 @@ FILE *platform_tmpfile(void);
  * @param mode Open mode string for the stream
  * @return FILE pointer, or NULL on error
  */
-FILE *platform_fdopen(const char *name, int fd, const char *mode);
+PLATFORM_API FILE *platform_fdopen(const char *name, int fd, const char *mode);
 
 /**
  * @brief Safe file read (read replacement)
@@ -841,7 +842,7 @@ FILE *platform_fdopen(const char *name, int fd, const char *mode);
  * @param count Number of bytes to read
  * @return Number of bytes read, or -1 on error
  */
-ssize_t platform_read(int fd, void *buf, size_t count);
+PLATFORM_API ssize_t platform_read(int fd, void *buf, size_t count);
 
 /**
  * @brief Safe file write (write replacement)
@@ -850,21 +851,21 @@ ssize_t platform_read(int fd, void *buf, size_t count);
  * @param count Number of bytes to write
  * @return Number of bytes written, or -1 on error
  */
-ssize_t platform_write(int fd, const void *buf, size_t count);
+PLATFORM_API ssize_t platform_write(int fd, const void *buf, size_t count);
 
 /**
  * @brief Safe file close (close replacement)
  * @param fd File descriptor to close
  * @return 0 on success, -1 on error
  */
-int platform_close(int fd);
+PLATFORM_API int platform_close(int fd);
 
 /**
  * @brief Delete/unlink file
  * @param pathname File path to delete
  * @return 0 on success, -1 on error
  */
-int platform_unlink(const char *pathname);
+PLATFORM_API int platform_unlink(const char *pathname);
 
 /**
  * @brief Change file permissions/mode
@@ -872,7 +873,7 @@ int platform_unlink(const char *pathname);
  * @param mode New file mode (permissions)
  * @return 0 on success, -1 on error
  */
-int platform_chmod(const char *pathname, int mode);
+PLATFORM_API int platform_chmod(const char *pathname, int mode);
 
 // ============================================================================
 // Platform Path Utilities
@@ -895,7 +896,7 @@ int platform_chmod(const char *pathname, int mode);
  *
  * @ingroup platform
  */
-const char *platform_path_skip_absolute_prefix(const char *path);
+PLATFORM_API const char *platform_path_skip_absolute_prefix(const char *path);
 
 /**
  * @brief Normalize path separators for the current platform
@@ -913,7 +914,7 @@ const char *platform_path_skip_absolute_prefix(const char *path);
  *
  * @ingroup platform
  */
-void platform_normalize_path_separators(char *path);
+PLATFORM_API void platform_normalize_path_separators(char *path);
 
 /**
  * @brief Platform-aware path string comparison
@@ -931,7 +932,7 @@ void platform_normalize_path_separators(char *path);
  *
  * @ingroup platform
  */
-int platform_path_strcasecmp(const char *a, const char *b, size_t n);
+PLATFORM_API int platform_path_strcasecmp(const char *a, const char *b, size_t n);
 
 /**
  * @brief Get human-readable error message for file read failure
@@ -947,7 +948,7 @@ int platform_path_strcasecmp(const char *a, const char *b, size_t n);
  *
  * @ingroup platform
  */
-const char *file_read_error_message(const char *path);
+PLATFORM_API const char *file_read_error_message(const char *path);
 
 /**
  * @brief Get human-readable error message for file write failure
@@ -965,7 +966,7 @@ const char *file_read_error_message(const char *path);
  *
  * @ingroup platform
  */
-const char *file_write_error_message(const char *path);
+PLATFORM_API const char *file_write_error_message(const char *path);
 
 /**
  * @brief Check if file is readable
@@ -977,7 +978,7 @@ const char *file_write_error_message(const char *path);
  *
  * @ingroup platform
  */
-bool file_is_readable(const char *path);
+PLATFORM_API bool file_is_readable(const char *path);
 
 /**
  * @brief Check if file is writable
@@ -990,7 +991,7 @@ bool file_is_readable(const char *path);
  *
  * @ingroup platform
  */
-bool file_is_writable(const char *path);
+PLATFORM_API bool file_is_writable(const char *path);
 
 /* ============================================================================
  * Path Utilities
@@ -1024,7 +1025,7 @@ bool file_is_writable(const char *path);
  *
  * @ingroup platform
  */
-bool platform_get_executable_path(char *exe_path, size_t path_size);
+PLATFORM_API bool platform_get_executable_path(char *exe_path, size_t path_size);
 
 /**
  * @brief Get the system temporary directory path
@@ -1057,7 +1058,7 @@ bool platform_get_executable_path(char *exe_path, size_t path_size);
  *
  * @ingroup platform
  */
-bool platform_get_temp_dir(char *temp_dir, size_t path_size);
+PLATFORM_API bool platform_get_temp_dir(char *temp_dir, size_t path_size);
 
 /**
  * @brief Get the current working directory of the process.
@@ -1069,7 +1070,7 @@ bool platform_get_temp_dir(char *temp_dir, size_t path_size);
  * @param path_size Size of the buffer in bytes
  * @return true on success, false on failure (buffer too small or API error)
  */
-bool platform_get_cwd(char *cwd, size_t path_size);
+PLATFORM_API bool platform_get_cwd(char *cwd, size_t path_size);
 
 /**
  * @brief Access modes for platform_access()
@@ -1107,7 +1108,7 @@ bool platform_get_cwd(char *cwd, size_t path_size);
  *
  * @ingroup platform
  */
-int platform_access(const char *path, int mode);
+PLATFORM_API int platform_access(const char *path, int mode);
 
 /**
  * @brief Check if a binary is available in the system PATH
@@ -1136,7 +1137,7 @@ int platform_access(const char *path, int mode);
  *
  * @ingroup platform
  */
-bool platform_is_binary_in_path(const char *bin_name);
+PLATFORM_API bool platform_is_binary_in_path(const char *bin_name);
 
 /**
  * @brief Cleanup the binary PATH cache
@@ -1149,7 +1150,7 @@ bool platform_is_binary_in_path(const char *bin_name);
  *
  * @ingroup platform
  */
-void platform_cleanup_binary_path_cache(void);
+PLATFORM_API void platform_cleanup_binary_path_cache(void);
 
 /**
  * @brief Synchronize a file descriptor to disk
@@ -1160,7 +1161,7 @@ void platform_cleanup_binary_path_cache(void);
  *
  * @ingroup platform
  */
-int platform_fsync(int fd);
+PLATFORM_API int platform_fsync(int fd);
 
 /* ============================================================================
  * Platform-Specific Internal Functions (not part of public API)
@@ -1175,7 +1176,7 @@ int platform_fsync(int fd);
  * @param bin_name Base name of the binary to search for
  * @return true if binary found and executable, false otherwise
  */
-bool check_binary_in_path_uncached(const char *bin_name);
+PLATFORM_API bool check_binary_in_path_uncached(const char *bin_name);
 
 #ifdef __cplusplus
 }

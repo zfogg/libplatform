@@ -76,6 +76,7 @@
  */
 
 #pragma once
+#include <libplatform/api.h>
 
 #include <stdint.h>
 #include <stddef.h>
@@ -89,7 +90,7 @@ extern "C" {
  * @brief Check whether a module belongs to the supplied module set
  * @param module_name Module basename or path
  */
-bool symbol_module_matches(const char *module_name, const char *const *module_names, size_t module_count);
+PLATFORM_API bool symbol_module_matches(const char *module_name, const char *const *module_names, size_t module_count);
 
 /**
  * @brief Determine whether a module is the configured executable or library.
@@ -102,7 +103,7 @@ bool symbol_module_matches(const char *module_name, const char *const *module_na
  * `.dll`, `.lib`, `.dylib`, and `.so` suffixes. Executable matching also
  * recognizes `.exe`.
  */
-bool symbol_module_is_project(const char *module_name, const char *executable_name, const char *const *library_names);
+PLATFORM_API bool symbol_module_is_project(const char *module_name, const char *executable_name, const char *const *library_names);
 
 /**
  * @brief Configure the executable and library names used by symbol formatting.
@@ -111,7 +112,7 @@ bool symbol_module_is_project(const char *module_name, const char *executable_na
  *
  * The strings are borrowed and must remain valid until the next call.
  */
-void symbol_cache_set_project_modules(const char *executable_name, const char *const *library_names);
+PLATFORM_API void symbol_cache_set_project_modules(const char *executable_name, const char *const *library_names);
 
 /**
  * @brief Format a source path for a symbolized frame
@@ -125,7 +126,7 @@ void symbol_cache_set_project_modules(const char *executable_name, const char *c
  * Project sources use repository-relative paths. External sources retain at
  * most four parent directories and the filename.
  */
-int symbol_format_source_path(const char *module_name, const char *executable_name, const char *const *library_names,
+PLATFORM_API int symbol_format_source_path(const char *module_name, const char *executable_name, const char *const *library_names,
                               const char *source_path, char *output, size_t output_size, bool *external,
                               const char *const *owned_dirs);
 
@@ -147,7 +148,7 @@ int symbol_format_source_path(const char *module_name, const char *executable_na
  *
  * @ingroup platform
  */
-int symbol_cache_init(void);
+PLATFORM_API int symbol_cache_init(void);
 
 /**
  * @brief Clean up the symbol cache and free all resources
@@ -161,7 +162,7 @@ int symbol_cache_init(void);
  *
  * @ingroup platform
  */
-void symbol_cache_destroy(void);
+PLATFORM_API void symbol_cache_destroy(void);
 
 /** @} */
 
@@ -189,7 +190,7 @@ void symbol_cache_destroy(void);
  *
  * @ingroup platform
  */
-const char *symbol_cache_lookup(void *addr);
+PLATFORM_API const char *symbol_cache_lookup(void *addr);
 
 /**
  * @brief Insert a symbol into the cache
@@ -209,7 +210,7 @@ const char *symbol_cache_lookup(void *addr);
  *
  * @ingroup platform
  */
-bool symbol_cache_insert(void *addr, const char *symbol);
+PLATFORM_API bool symbol_cache_insert(void *addr, const char *symbol);
 
 /** @} */
 
@@ -232,7 +233,7 @@ bool symbol_cache_insert(void *addr, const char *symbol);
  *
  * @ingroup platform
  */
-void symbol_cache_get_stats(uint64_t *hits_out, uint64_t *misses_out, size_t *entries_out);
+PLATFORM_API void symbol_cache_get_stats(uint64_t *hits_out, uint64_t *misses_out, size_t *entries_out);
 
 /**
  * @brief Print cache statistics to logging system
@@ -245,7 +246,7 @@ void symbol_cache_get_stats(uint64_t *hits_out, uint64_t *misses_out, size_t *en
  *
  * @ingroup platform
  */
-void symbol_cache_print_stats(void);
+PLATFORM_API void symbol_cache_print_stats(void);
 
 /** @} */
 
@@ -284,7 +285,7 @@ void symbol_cache_print_stats(void);
  *
  * @ingroup platform
  */
-char **symbol_cache_resolve_batch(void *const *buffer, int size, const char *const *owned_dirs);
+PLATFORM_API char **symbol_cache_resolve_batch(void *const *buffer, int size, const char *const *owned_dirs);
 
 /**
  * @brief Free symbol array returned by symbol_cache_resolve_batch
@@ -299,7 +300,7 @@ char **symbol_cache_resolve_batch(void *const *buffer, int size, const char *con
  *
  * @ingroup platform
  */
-void symbol_cache_free_symbols(char **symbols);
+PLATFORM_API void symbol_cache_free_symbols(char **symbols);
 
 /** @} */
 
