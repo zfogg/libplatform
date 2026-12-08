@@ -28,6 +28,83 @@
 #include <mach-o/dyld.h>
 #endif
 
+int platform_mkdir_private(const char *path) {
+  return path ? mkdir(path, 0700) : -1;
+}
+
+int platform_replace_file(const char *source, const char *destination) {
+  return source && destination ? rename(source, destination) : -1;
+}
+
+static const char *file_parent(const char *path, char parent[PLATFORM_MAX_PATH_LENGTH]) {
+  if (!path || !*path)
+    return NULL;
+  const char *slash = strrchr(path, '/');
+  const char *name = slash ? slash + 1 : path;
+  if (!*name || strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
+    return NULL;
+  const size_t length = slash && slash != path ? (size_t)(slash - path) : 1;
+  if (length >= PLATFORM_MAX_PATH_LENGTH)
+    return NULL;
+  memcpy(parent, slash ? path : ".", length);
+  parent[length] = '\0';
+  return name;
+}
+
+int platform_resolve_file_parent(const char *path, char *resolved, size_t capacity) {
+  char parent[PLATFORM_MAX_PATH_LENGTH];
+  const char *name = file_parent(path, parent);
+  if (!name || !resolved || !capacity)
+    return -1;
+  char *directory = realpath(parent, NULL);
+  if (!directory)
+    return -1;
+  const int length = snprintf(resolved, capacity, "%s%s%s", directory,
+                              strcmp(directory, "/") == 0 ? "" : "/", name);
+  free(directory);
+  return length >= 0 && (size_t)length < capacity ? 0 : -1;
+}
+
+bool platform_is_regular_file_nofollow(const char *path) {
+  struct stat info;
+  return path && lstat(path, &info) == 0 && S_ISREG(info.st_mode);
+}
+
+int platform_sync_directory(const char *path) {
+  if (!path)
+    return -1;
+  const int fd = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+  if (fd < 0)
+    return -1;
+  const int result = fsync(fd);
+  close(fd);
+  return result;
+}
+
+int platform_sync_parent_directory(const char *path) {
+  char parent[PLATFORM_MAX_PATH_LENGTH];
+  return file_parent(path, parent) ? platform_sync_directory(parent) : -1;
+}
+
+FILE *platform_fopen_private_read(const char *path) {
+  if (!path)
+    return NULL;
+  const int fd = open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
+  if (fd < 0)
+    return NULL;
+  struct stat info;
+  if (fstat(fd, &info) != 0 || !S_ISREG(info.st_mode) ||
+      (info.st_mode & (S_IRWXG | S_IRWXO)) != 0 ||
+      (info.st_uid != geteuid() && info.st_uid != 0)) {
+    close(fd);
+    return NULL;
+  }
+  FILE *stream = fdopen(fd, "rb");
+  if (!stream)
+    close(fd);
+  return stream;
+}
+
 const char *platform_getenv(const char *name) {
   return name ? getenv(name) : NULL;
 }

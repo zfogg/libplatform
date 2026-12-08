@@ -135,7 +135,7 @@ target_sources(libplatform-objects PRIVATE
 )
 if(WIN32)
   target_link_libraries(libplatform PUBLIC ws2_32)
-  target_link_libraries(libplatform PRIVATE crypt32)
+  target_link_libraries(libplatform PRIVATE crypt32 advapi32)
   target_sources(libplatform-objects PRIVATE
     lib/keyboard.c
     lib/windows/thread.c
