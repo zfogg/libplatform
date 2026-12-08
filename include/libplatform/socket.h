@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 #include <stdint.h>
 
@@ -305,7 +306,7 @@ extern "C" {
  *
  * @ingroup platform
  */
-int socket_init(void);
+PLATFORM_API int socket_init(void);
 
 /**
  * @brief Cleanup socket subsystem
@@ -315,7 +316,7 @@ int socket_init(void);
  *
  * @ingroup platform
  */
-void socket_cleanup(void);
+PLATFORM_API void socket_cleanup(void);
 
 /**
  * @brief Create a new named socket
@@ -350,7 +351,7 @@ void socket_cleanup(void);
  *
  * @ingroup platform
  */
-socket_t socket_create(const char *name, int domain, int type, int protocol);
+PLATFORM_API socket_t socket_create(const char *name, int domain, int type, int protocol);
 
 /**
  * @brief Close a socket
@@ -359,7 +360,7 @@ socket_t socket_create(const char *name, int domain, int type, int protocol);
  *
  * @ingroup platform
  */
-int socket_close(socket_t sock);
+PLATFORM_API int socket_close(socket_t sock);
 
 /**
  * @brief Bind a socket to an address
@@ -370,7 +371,7 @@ int socket_close(socket_t sock);
  *
  * @ingroup platform
  */
-int socket_bind(socket_t sock, const struct sockaddr *addr, socklen_t addrlen);
+PLATFORM_API int socket_bind(socket_t sock, const struct sockaddr *addr, socklen_t addrlen);
 
 /**
  * @brief Listen for incoming connections
@@ -380,7 +381,7 @@ int socket_bind(socket_t sock, const struct sockaddr *addr, socklen_t addrlen);
  *
  * @ingroup platform
  */
-int socket_listen(socket_t sock, int backlog);
+PLATFORM_API int socket_listen(socket_t sock, int backlog);
 
 /**
  * @brief Accept an incoming connection
@@ -395,7 +396,7 @@ int socket_listen(socket_t sock, int backlog);
  *
  * @ingroup platform
  */
-socket_t socket_accept(socket_t sock, struct sockaddr *addr, socklen_t *addrlen, const char *name);
+PLATFORM_API socket_t socket_accept(socket_t sock, struct sockaddr *addr, socklen_t *addrlen, const char *name);
 
 /**
  * @brief Connect to a remote address
@@ -435,7 +436,7 @@ socket_t socket_accept(socket_t sock, struct sockaddr *addr, socklen_t *addrlen,
  *
  * @ingroup platform
  */
-int socket_connect(socket_t sock, const struct sockaddr *addr, socklen_t addrlen);
+PLATFORM_API int socket_connect(socket_t sock, const struct sockaddr *addr, socklen_t addrlen);
 
 /**
  * @brief Send data on a socket
@@ -498,11 +499,11 @@ typedef struct {
 /** One send attempt; would-block/interruption return OK with zero progress.
  * Windows honors the socket blocking mode. No platform vector types escape here.
  */
-int socket_sendv(socket_t sock, const socket_buffer_t *buffers, size_t count, size_t *sent);
+PLATFORM_API int socket_sendv(socket_t sock, const socket_buffer_t *buffers, size_t count, size_t *sent);
 /** Send all slices under one deadline. Caller serializes the whole packet.
  * A failure after bytes are sent shuts down the stream to preserve framing.
  */
-int socket_sendv_all(socket_t sock, const socket_buffer_t *buffers, size_t count, uint64_t timeout_ns);
+PLATFORM_API int socket_sendv_all(socket_t sock, const socket_buffer_t *buffers, size_t count, uint64_t timeout_ns);
 
 /** Per-thread diagnostics; reset/snapshot around a workload without global locks. */
 typedef struct {
@@ -512,8 +513,8 @@ typedef struct {
   uint64_t zerocopy_completions;
   uint64_t zerocopy_copied;
 } socket_io_stats_t;
-socket_io_stats_t socket_io_stats_get(void);
-void socket_io_stats_reset(void);
+PLATFORM_API socket_io_stats_t socket_io_stats_get(void);
+PLATFORM_API void socket_io_stats_reset(void);
 
 /** Owned send storage. Large Linux allocations use private mappings: unmapping
  * @brief Owns the temporary storage used by socket send buffer. The data pointers and size or cursor fields describe the live portion of the allocation; callers must use the type's cleanup path when the buffer or queue is no longer needed.
@@ -526,14 +527,14 @@ typedef struct {
   bool mapped;
   size_t reserved_bytes;
 } socket_send_buffer_t;
-int socket_send_buffer_alloc(size_t capacity, socket_send_buffer_t *buffer);
-void socket_send_buffer_free(socket_send_buffer_t *buffer);
+PLATFORM_API int socket_send_buffer_alloc(size_t capacity, socket_send_buffer_t *buffer);
+PLATFORM_API void socket_send_buffer_free(socket_send_buffer_t *buffer);
 
 /** Synchronous Linux copy avoidance. Only one caller may use the socket's
  * zerocopy error queue, serialized with all packet sends. Returns supported=false
  * without sending anything when unavailable. Never resubmit a partially sent packet.
  */
-int socket_send_zerocopy(socket_t sock, const socket_send_buffer_t *buffer, size_t len,
+PLATFORM_API int socket_send_zerocopy(socket_t sock, const socket_send_buffer_t *buffer, size_t len,
                                        uint64_t timeout_ns, bool *supported, bool *copied);
 
 /** Nonblocking copy-avoidance primitives for the event-loop socket owner.
@@ -542,11 +543,11 @@ int socket_send_zerocopy(socket_t sock, const socket_send_buffer_t *buffer, size
  * or the socket is closed and the mapping is discarded (never recycled).
  * Exactly one submission may be outstanding per socket.
  */
-int socket_zerocopy_try(socket_t, const socket_send_buffer_t *, size_t offset, size_t length,
+PLATFORM_API int socket_zerocopy_try(socket_t, const socket_send_buffer_t *, size_t offset, size_t length,
                                       size_t *sent, bool *supported);
-int socket_zerocopy_poll(socket_t, bool *completed, bool *copied);
+PLATFORM_API int socket_zerocopy_poll(socket_t, bool *completed, bool *copied);
 
-ssize_t socket_send(socket_t sock, const void *buf, size_t len, int flags);
+PLATFORM_API ssize_t socket_send(socket_t sock, const void *buf, size_t len, int flags);
 
 /**
  * @brief Receive data from a socket
@@ -595,7 +596,7 @@ ssize_t socket_send(socket_t sock, const void *buf, size_t len, int flags);
  *
  * @ingroup platform
  */
-ssize_t socket_recv(socket_t sock, void *buf, size_t len, int flags);
+PLATFORM_API ssize_t socket_recv(socket_t sock, void *buf, size_t len, int flags);
 
 /**
  * @brief Send data to a specific address (UDP)
@@ -609,7 +610,7 @@ ssize_t socket_recv(socket_t sock, void *buf, size_t len, int flags);
  *
  * @ingroup platform
  */
-ssize_t socket_sendto(socket_t sock, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr,
+PLATFORM_API ssize_t socket_sendto(socket_t sock, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr,
                       socklen_t addrlen);
 
 /**
@@ -624,7 +625,7 @@ ssize_t socket_sendto(socket_t sock, const void *buf, size_t len, int flags, con
  *
  * @ingroup platform
  */
-ssize_t socket_recvfrom(socket_t sock, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen);
+PLATFORM_API ssize_t socket_recvfrom(socket_t sock, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen);
 
 /**
  * @brief Set socket option
@@ -671,7 +672,7 @@ ssize_t socket_recvfrom(socket_t sock, void *buf, size_t len, int flags, struct 
  *
  * @ingroup platform
  */
-int socket_setsockopt(socket_t sock, int level, int optname, const void *optval, socklen_t optlen);
+PLATFORM_API int socket_setsockopt(socket_t sock, int level, int optname, const void *optval, socklen_t optlen);
 
 /**
  * @brief Get socket option
@@ -707,7 +708,7 @@ int socket_setsockopt(socket_t sock, int level, int optname, const void *optval,
  *
  * @ingroup platform
  */
-int socket_getsockopt(socket_t sock, int level, int optname, void *optval, socklen_t *optlen);
+PLATFORM_API int socket_getsockopt(socket_t sock, int level, int optname, void *optval, socklen_t *optlen);
 
 /**
  * @brief Set socket send/receive timeout in nanoseconds
@@ -720,7 +721,7 @@ int socket_getsockopt(socket_t sock, int level, int optname, void *optval, sockl
  *
  * @ingroup platform
  */
-int socket_set_timeout_ns(socket_t sock, uint64_t timeout_ns);
+PLATFORM_API int socket_set_timeout_ns(socket_t sock, uint64_t timeout_ns);
 
 /**
  * @brief Shutdown socket I/O
@@ -730,7 +731,7 @@ int socket_set_timeout_ns(socket_t sock, uint64_t timeout_ns);
  *
  * @ingroup platform
  */
-int socket_shutdown(socket_t sock, int how);
+PLATFORM_API int socket_shutdown(socket_t sock, int how);
 
 /**
  * @brief Get peer address
@@ -741,7 +742,7 @@ int socket_shutdown(socket_t sock, int how);
  *
  * @ingroup platform
  */
-int socket_getpeername(socket_t sock, struct sockaddr *addr, socklen_t *addrlen);
+PLATFORM_API int socket_getpeername(socket_t sock, struct sockaddr *addr, socklen_t *addrlen);
 
 /**
  * @brief Get socket local address
@@ -752,7 +753,7 @@ int socket_getpeername(socket_t sock, struct sockaddr *addr, socklen_t *addrlen)
  *
  * @ingroup platform
  */
-int socket_getsockname(socket_t sock, struct sockaddr *addr, socklen_t *addrlen);
+PLATFORM_API int socket_getsockname(socket_t sock, struct sockaddr *addr, socklen_t *addrlen);
 
 /**
  * @brief Set socket to blocking mode
@@ -761,7 +762,7 @@ int socket_getsockname(socket_t sock, struct sockaddr *addr, socklen_t *addrlen)
  *
  * @ingroup platform
  */
-int socket_set_blocking(socket_t sock);
+PLATFORM_API int socket_set_blocking(socket_t sock);
 
 /**
  * @brief Set socket to non-blocking mode
@@ -771,7 +772,7 @@ int socket_set_blocking(socket_t sock);
  *
  * @ingroup platform
  */
-int socket_set_nonblocking(socket_t sock, bool nonblocking);
+PLATFORM_API int socket_set_nonblocking(socket_t sock, bool nonblocking);
 
 /**
  * @brief Set SO_REUSEADDR socket option
@@ -781,7 +782,7 @@ int socket_set_nonblocking(socket_t sock, bool nonblocking);
  *
  * @ingroup platform
  */
-int socket_set_reuseaddr(socket_t sock, bool reuse);
+PLATFORM_API int socket_set_reuseaddr(socket_t sock, bool reuse);
 
 /**
  * @brief Set TCP_NODELAY socket option (disable Nagle's algorithm)
@@ -791,7 +792,7 @@ int socket_set_reuseaddr(socket_t sock, bool reuse);
  *
  * @ingroup platform
  */
-int socket_set_nodelay(socket_t sock, bool nodelay);
+PLATFORM_API int socket_set_nodelay(socket_t sock, bool nodelay);
 
 /**
  * @brief Set SO_KEEPALIVE socket option
@@ -801,7 +802,7 @@ int socket_set_nodelay(socket_t sock, bool nodelay);
  *
  * @ingroup platform
  */
-int socket_set_keepalive(socket_t sock, bool keepalive);
+PLATFORM_API int socket_set_keepalive(socket_t sock, bool keepalive);
 
 /**
  * @brief Set TCP keepalive parameters
@@ -814,7 +815,7 @@ int socket_set_keepalive(socket_t sock, bool keepalive);
  *
  * @ingroup platform
  */
-int socket_set_keepalive_params(socket_t sock, bool enable, int idle, int interval, int count);
+PLATFORM_API int socket_set_keepalive_params(socket_t sock, bool enable, int idle, int interval, int count);
 
 /**
  * @brief Set SO_LINGER socket option
@@ -825,7 +826,7 @@ int socket_set_keepalive_params(socket_t sock, bool enable, int idle, int interv
  *
  * @ingroup platform
  */
-int socket_set_linger(socket_t sock, bool enable, int timeout);
+PLATFORM_API int socket_set_linger(socket_t sock, bool enable, int timeout);
 
 /**
  * @brief Set socket receive and send timeouts
@@ -842,7 +843,7 @@ int socket_set_linger(socket_t sock, bool enable, int timeout);
  *
  * @ingroup platform
  */
-int socket_set_timeout(socket_t sock, uint64_t timeout_ns);
+PLATFORM_API int socket_set_timeout(socket_t sock, uint64_t timeout_ns);
 
 /**
  * @brief Set socket buffer sizes
@@ -853,7 +854,7 @@ int socket_set_timeout(socket_t sock, uint64_t timeout_ns);
  *
  * @ingroup platform
  */
-int socket_set_buffer_sizes(socket_t sock, int recv_size, int send_size);
+PLATFORM_API int socket_set_buffer_sizes(socket_t sock, int recv_size, int send_size);
 
 /**
  * @brief Get peer address (convenience function)
@@ -866,7 +867,7 @@ int socket_set_buffer_sizes(socket_t sock, int recv_size, int send_size);
  *
  * @ingroup platform
  */
-int socket_get_peer_address(socket_t sock, struct sockaddr *addr, socklen_t *addrlen);
+PLATFORM_API int socket_get_peer_address(socket_t sock, struct sockaddr *addr, socklen_t *addrlen);
 
 /**
  * @brief Get socket-specific error code
@@ -875,7 +876,7 @@ int socket_get_peer_address(socket_t sock, struct sockaddr *addr, socklen_t *add
  *
  * @ingroup platform
  */
-int socket_get_error(socket_t sock);
+PLATFORM_API int socket_get_error(socket_t sock);
 
 /**
  * @brief Optimize socket for high-throughput video streaming
@@ -896,7 +897,7 @@ int socket_get_error(socket_t sock);
  *
  * @ingroup platform
  */
-void socket_optimize_for_streaming(socket_t sock);
+PLATFORM_API void socket_optimize_for_streaming(socket_t sock);
 
 /**
  * @brief Get last socket error code
@@ -904,7 +905,7 @@ void socket_optimize_for_streaming(socket_t sock);
  *
  * @ingroup platform
  */
-int socket_get_last_error(void);
+PLATFORM_API int socket_get_last_error(void);
 
 /**
  * @brief Get last socket error as string
@@ -914,7 +915,7 @@ int socket_get_last_error(void);
  *
  * @ingroup platform
  */
-const char *socket_get_error_string(void);
+PLATFORM_API const char *socket_get_error_string(void);
 
 /**
  * @brief Poll sockets for events (multiplexed I/O)
@@ -980,7 +981,7 @@ const char *socket_get_error_string(void);
  *
  * @ingroup platform
  */
-int socket_poll(struct pollfd *fds, nfds_t nfds, int64_t timeout_ns);
+PLATFORM_API int socket_poll(struct pollfd *fds, nfds_t nfds, int64_t timeout_ns);
 
 /**
  * @brief Select sockets for I/O readiness
@@ -993,7 +994,7 @@ int socket_poll(struct pollfd *fds, nfds_t nfds, int64_t timeout_ns);
  *
  * @ingroup platform
  */
-int socket_select(socket_t max_fd, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, struct timeval *timeout);
+PLATFORM_API int socket_select(socket_t max_fd, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, struct timeval *timeout);
 
 /**
  * @brief Clear an fd_set
@@ -1001,7 +1002,7 @@ int socket_select(socket_t max_fd, fd_set *readfds, fd_set *writefds, fd_set *ex
  *
  * @ingroup platform
  */
-void socket_fd_zero(fd_set *set);
+PLATFORM_API void socket_fd_zero(fd_set *set);
 
 /**
  * @brief Add a socket to an fd_set
@@ -1010,7 +1011,7 @@ void socket_fd_zero(fd_set *set);
  *
  * @ingroup platform
  */
-void socket_fd_set(socket_t sock, fd_set *set);
+PLATFORM_API void socket_fd_set(socket_t sock, fd_set *set);
 
 /**
  * @brief Check if a socket is in an fd_set
@@ -1020,7 +1021,7 @@ void socket_fd_set(socket_t sock, fd_set *set);
  *
  * @ingroup platform
  */
-int socket_fd_isset(socket_t sock, fd_set *set);
+PLATFORM_API int socket_fd_isset(socket_t sock, fd_set *set);
 
 /**
  * @brief Get the underlying file descriptor (POSIX compatibility)
@@ -1029,7 +1030,7 @@ int socket_fd_isset(socket_t sock, fd_set *set);
  *
  * @ingroup platform
  */
-int socket_get_fd(socket_t sock);
+PLATFORM_API int socket_get_fd(socket_t sock);
 
 /**
  * @brief Check if a socket handle is valid
@@ -1038,7 +1039,7 @@ int socket_get_fd(socket_t sock);
  *
  * @ingroup platform
  */
-bool socket_is_valid(socket_t sock);
+PLATFORM_API bool socket_is_valid(socket_t sock);
 
 /**
  * @brief Check if error code indicates "would block" (non-blocking socket would wait)
@@ -1104,7 +1105,7 @@ bool socket_is_valid(socket_t sock);
  *
  * @ingroup platform
  */
-bool socket_is_would_block_error(int error_code);
+PLATFORM_API bool socket_is_would_block_error(int error_code);
 
 /**
  * @brief Check if error code indicates connection reset
@@ -1116,7 +1117,7 @@ bool socket_is_would_block_error(int error_code);
  *
  * @ingroup platform
  */
-bool socket_is_connection_reset_error(int error_code);
+PLATFORM_API bool socket_is_connection_reset_error(int error_code);
 
 /**
  * @brief Check if error code indicates a closed/invalid socket
@@ -1128,7 +1129,7 @@ bool socket_is_connection_reset_error(int error_code);
  *
  * @ingroup platform
  */
-bool socket_is_invalid_socket_error(int error_code);
+PLATFORM_API bool socket_is_invalid_socket_error(int error_code);
 
 /**
  * @brief Check if error indicates operation in progress (non-blocking connect)
@@ -1149,7 +1150,7 @@ bool socket_is_invalid_socket_error(int error_code);
  *
  * @ingroup platform
  */
-bool socket_is_in_progress_error(int error_code);
+PLATFORM_API bool socket_is_in_progress_error(int error_code);
 
 // Platform-specific error codes
 #ifdef _WIN32
@@ -1211,7 +1212,7 @@ typedef unsigned long nfds_t;
  *
  * @ingroup platform
  */
-int platform_socket_set_timeout(socket_t sock, uint64_t timeout_ns);
+PLATFORM_API int platform_socket_set_timeout(socket_t sock, uint64_t timeout_ns);
 
 /**
  * @brief Connect to remote address with timeout
@@ -1233,7 +1234,7 @@ int platform_socket_set_timeout(socket_t sock, uint64_t timeout_ns);
  *
  * @ingroup platform
  */
-int platform_socket_connect_timeout(socket_t sock, const struct sockaddr *addr, socklen_t addr_len,
+PLATFORM_API int platform_socket_connect_timeout(socket_t sock, const struct sockaddr *addr, socklen_t addr_len,
                                     uint64_t timeout_ns);
 
 #ifdef __cplusplus

@@ -1,8 +1,9 @@
 #pragma once
+#include <libplatform/api.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>
-uint64_t time_get_ns(void);
-uint64_t time_get_realtime_ns(void);
-void time_ns_to_timespec(uint64_t nanoseconds, struct timespec *result);
-int platform_time_pretty(uint64_t nanoseconds, int precision, char *output, size_t capacity);
+PLATFORM_API uint64_t time_get_ns(void);
+PLATFORM_API uint64_t time_get_realtime_ns(void);
+PLATFORM_API void time_ns_to_timespec(uint64_t nanoseconds, struct timespec *result);
+PLATFORM_API int platform_time_pretty(uint64_t nanoseconds, int precision, char *output, size_t capacity);

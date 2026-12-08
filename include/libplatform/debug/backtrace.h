@@ -96,6 +96,7 @@
  * @} */
 
 #pragma once
+#include <libplatform/api.h>
 
 /* Storage capacities in elements; text buffers include the terminating NUL. */
 #define DEBUG_BACKTRACE_COLORED_BUFFER_SIZE 16384
@@ -125,10 +126,10 @@ typedef struct {
  */
 typedef bool (*backtrace_frame_filter_t)(const char *frame);
 
-void backtrace_print_simple(int skip_frames);
+PLATFORM_API void backtrace_print_simple(int skip_frames);
 
 /** Filter implementation frames used to record an error context. */
-bool backtrace_filter_error_internal(const char *frame);
+PLATFORM_API bool backtrace_filter_error_internal(const char *frame);
 
 /**
  * @brief Capture current stack into bt
@@ -146,10 +147,10 @@ typedef struct {
   char colored[DEBUG_BACKTRACE_COLORED_BUFFER_SIZE];
   char plain[DEBUG_BACKTRACE_PLAIN_BUFFER_SIZE];
 } backtrace_text_t;
-void backtrace_format_styled(backtrace_text_t *text, const char *label, const backtrace_t *bt, int skip_frames,
+PLATFORM_API void backtrace_format_styled(backtrace_text_t *text, const char *label, const backtrace_t *bt, int skip_frames,
                              int max_frames, backtrace_frame_filter_t filter);
 
-void backtrace_capture(backtrace_t *bt);
+PLATFORM_API void backtrace_capture(backtrace_t *bt);
 
 /**
  * @brief Symbolize bt->ptrs into bt->symbols
@@ -159,7 +160,7 @@ void backtrace_capture(backtrace_t *bt);
  *
  * @param bt Backtrace structure to symbolize (must not be NULL)
  */
-void backtrace_symbolize(backtrace_t *bt, const char *const *owned_dirs);
+PLATFORM_API void backtrace_symbolize(backtrace_t *bt, const char *const *owned_dirs);
 
 /**
  * @brief Capture and symbolize in one call
@@ -168,7 +169,7 @@ void backtrace_symbolize(backtrace_t *bt, const char *const *owned_dirs);
  *
  * @param bt Backtrace structure to fill and symbolize (must not be NULL)
  */
-void backtrace_capture_and_symbolize(backtrace_t *bt);
+PLATFORM_API void backtrace_capture_and_symbolize(backtrace_t *bt);
 
 /**
  * @brief Free backtrace symbols
@@ -178,7 +179,7 @@ void backtrace_capture_and_symbolize(backtrace_t *bt);
  *
  * @param bt Backtrace structure (must not be NULL)
  */
-void backtrace_t_free(backtrace_t *bt);
+PLATFORM_API void backtrace_t_free(backtrace_t *bt);
 
 /**
  * @brief Print backtrace with dual output: colored stderr + plain log file
@@ -223,7 +224,7 @@ void backtrace_t_free(backtrace_t *bt);
  *
  * @see backtrace_format() for buffer-based output (safe for log system)
  */
-void backtrace_print(int level, const char *label, const backtrace_t *bt, int skip_frames, int max_frames,
+PLATFORM_API void backtrace_print(int level, const char *label, const backtrace_t *bt, int skip_frames, int max_frames,
                      backtrace_frame_filter_t filter);
 
 /**
@@ -236,7 +237,7 @@ void backtrace_print(int level, const char *label, const backtrace_t *bt, int sk
  * @param bts Array of backtrace structures
  * @param count Number of backtraces to print
  */
-void backtrace_print_many(int level, const char *label, const backtrace_t *bts, int count);
+PLATFORM_API void backtrace_print_many(int level, const char *label, const backtrace_t *bts, int count);
 
 /**
  * @brief Format backtrace to buffer (plain ASCII, no colors)
@@ -285,7 +286,7 @@ void backtrace_print_many(int level, const char *label, const backtrace_t *bts, 
  *
  * @see backtrace_print() for dual (colored terminal + plain log file) output
  */
-int backtrace_format(char *buf, size_t buf_size, const char *label, const backtrace_t *bt, int skip_frames,
+PLATFORM_API int backtrace_format(char *buf, size_t buf_size, const char *label, const backtrace_t *bt, int skip_frames,
                      int max_frames, backtrace_frame_filter_t filter);
 
 /**
@@ -305,7 +306,7 @@ int backtrace_format(char *buf, size_t buf_size, const char *label, const backtr
  *
  * @ingroup debug_util
  */
-void backtrace_print_symbols(int level, const char *label, char **symbols, int count, int skip_frames,
+PLATFORM_API void backtrace_print_symbols(int level, const char *label, char **symbols, int count, int skip_frames,
                              int max_frames, backtrace_frame_filter_t filter);
 
 /**
@@ -327,7 +328,7 @@ void backtrace_print_symbols(int level, const char *label, char **symbols, int c
  *
  * @ingroup debug_util
  */
-void backtrace_log_frames(int level, int num_frames, int skip_frames);
+PLATFORM_API void backtrace_log_frames(int level, int num_frames, int skip_frames);
 
 #ifdef __cplusplus
 }

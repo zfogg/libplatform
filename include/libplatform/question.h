@@ -17,6 +17,7 @@
  */
 
 #pragma once
+#include <libplatform/api.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -63,8 +64,8 @@ typedef struct {
   void (*usage)(const char *kind, const char *result);
 } platform_question_callbacks_t;
 
-void platform_question_set_callbacks(const platform_question_callbacks_t *callbacks);
-const platform_question_callbacks_t *platform_question_callbacks(void);
+PLATFORM_API void platform_question_set_callbacks(const platform_question_callbacks_t *callbacks);
+PLATFORM_API const platform_question_callbacks_t *platform_question_callbacks(void);
 
 /**
  * @brief The useful part of prompt opts is in `timeout_seconds`, `echo`, `same_line`, `mask_char`: together they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
@@ -102,7 +103,7 @@ const platform_question_callbacks_t *platform_question_callbacks(void);
  *
  * @ingroup platform
  */
-int platform_prompt_question(const char *prompt, char *buffer, size_t max_len, prompt_opts_t opts);
+PLATFORM_API int platform_prompt_question(const char *prompt, char *buffer, size_t max_len, prompt_opts_t opts);
 
 /**
  * @brief Prompt the user for a yes/no answer
@@ -122,8 +123,8 @@ int platform_prompt_question(const char *prompt, char *buffer, size_t max_len, p
  *
  * @ingroup platform
  */
-bool platform_prompt_yes_no(const char *prompt, bool default_yes);
-bool platform_prompt_yes_no_timeout(const char *prompt, bool default_yes, unsigned timeout_seconds);
+PLATFORM_API bool platform_prompt_yes_no(const char *prompt, bool default_yes);
+PLATFORM_API bool platform_prompt_yes_no_timeout(const char *prompt, bool default_yes, unsigned timeout_seconds);
 
 /**
  * @brief Check if interactive prompting is available
@@ -134,7 +135,7 @@ bool platform_prompt_yes_no_timeout(const char *prompt, bool default_yes, unsign
  *
  * @ingroup platform
  */
-bool platform_is_interactive(void);
+PLATFORM_API bool platform_is_interactive(void);
 
 #ifdef __cplusplus
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/mutex.h
@@ -38,6 +39,7 @@
 #endif
 
 #ifdef _WIN32
+#include <winsock2.h>
 #include <windows.h>
 /**
  * @brief Mutex type (POSIX: pthread_mutex_t with debug tracking)
@@ -86,10 +88,10 @@ extern "C" {
 #ifndef NDEBUG
 // Only declare these when not in release mode
 // The actual implementations are in lib/debug/lock.c when DEBUG_LOCKS is enabled
-int debug_sync_mutex_lock(mutex_t *mutex, const char *file_name, int line_number, const char *function_name);
-int debug_sync_mutex_trylock(mutex_t *mutex, const char *file_name, int line_number, const char *function_name);
-int debug_sync_mutex_unlock(mutex_t *mutex, const char *file_name, int line_number, const char *function_name);
-bool debug_sync_is_initialized(void);
+PLATFORM_API int debug_sync_mutex_lock(mutex_t *mutex, const char *file_name, int line_number, const char *function_name);
+PLATFORM_API int debug_sync_mutex_trylock(mutex_t *mutex, const char *file_name, int line_number, const char *function_name);
+PLATFORM_API int debug_sync_mutex_unlock(mutex_t *mutex, const char *file_name, int line_number, const char *function_name);
+PLATFORM_API bool debug_sync_is_initialized(void);
 #endif
 
 // ============================================================================
@@ -107,7 +109,7 @@ bool debug_sync_is_initialized(void);
  *
  * @ingroup platform
  */
-int mutex_init(mutex_t *mutex, const char *name);
+PLATFORM_API int mutex_init(mutex_t *mutex, const char *name);
 
 /**
  * @brief Destroy a mutex
@@ -119,7 +121,7 @@ int mutex_init(mutex_t *mutex, const char *name);
  *
  * @ingroup platform
  */
-int mutex_destroy(mutex_t *mutex);
+PLATFORM_API int mutex_destroy(mutex_t *mutex);
 
 /**
  * @brief Hook called when a mutex is successfully locked
@@ -131,7 +133,7 @@ int mutex_destroy(mutex_t *mutex);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void mutex_on_lock(mutex_t *mutex);
+PLATFORM_API void mutex_on_lock(mutex_t *mutex);
 #else
 #define mutex_on_lock(mutex) ((void)0)
 #endif
@@ -146,7 +148,7 @@ void mutex_on_lock(mutex_t *mutex);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void mutex_on_unlock(mutex_t *mutex);
+PLATFORM_API void mutex_on_unlock(mutex_t *mutex);
 #else
 #define mutex_on_unlock(mutex) ((void)0)
 #endif
@@ -162,7 +164,7 @@ void mutex_on_unlock(mutex_t *mutex);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void mutex_on_trylock(mutex_t *mutex, bool success);
+PLATFORM_API void mutex_on_trylock(mutex_t *mutex, bool success);
 #else
 #define mutex_on_trylock(mutex, success) ((void)0)
 #endif
@@ -180,7 +182,7 @@ void mutex_on_trylock(mutex_t *mutex, bool success);
  * @ingroup platform
  */
 #ifndef NDEBUG
-void mutex_log_state(const mutex_t *mutex, const char *file, int line, const char *func);
+PLATFORM_API void mutex_log_state(const mutex_t *mutex, const char *file, int line, const char *func);
 #define LOG_MUTEX_STATE(mutex) mutex_log_state(mutex, __FILE__, __LINE__, __func__)
 #else
 #define LOG_MUTEX_STATE(mutex) ((void)0)
@@ -196,7 +198,7 @@ void mutex_log_state(const mutex_t *mutex, const char *file, int line, const cha
  *
  * @ingroup platform
  */
-int mutex_lock_impl(mutex_t *mutex);
+PLATFORM_API int mutex_lock_impl(mutex_t *mutex);
 
 /**
  * @brief Try to lock a mutex without blocking (implementation function)
@@ -211,7 +213,7 @@ int mutex_lock_impl(mutex_t *mutex);
  *
  * @ingroup platform
  */
-int mutex_trylock_impl(mutex_t *mutex);
+PLATFORM_API int mutex_trylock_impl(mutex_t *mutex);
 
 /**
  * @brief Unlock a mutex (implementation function)
@@ -223,7 +225,7 @@ int mutex_trylock_impl(mutex_t *mutex);
  *
  * @ingroup platform
  */
-int mutex_unlock_impl(mutex_t *mutex);
+PLATFORM_API int mutex_unlock_impl(mutex_t *mutex);
 
 /**
  * @name Mutex Locking Macros
