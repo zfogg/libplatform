@@ -354,6 +354,40 @@ int platform_is_directory(const char *path);
  */
 int platform_mkdir(const char *path, int mode);
 
+/** Create a new owner-only directory (also accessible to SYSTEM on Windows).
+ * Existing paths fail. Returns 0 on success, -1 on failure. */
+int platform_mkdir_private(const char *path);
+
+/** Atomically rename a file over its destination on the same filesystem.
+ * Close handles that disallow replacement. Windows requests write-through.
+ * Returns 0 on success, -1 on failure. */
+int platform_replace_file(const char *source, const char *destination);
+
+/** Whether ordinary open file handles permit renaming over their path. */
+#ifdef _WIN32
+#define PLATFORM_CAN_REPLACE_OPEN_FILE 0
+#else
+#define PLATFORM_CAN_REPLACE_OPEN_FILE 1
+#endif
+
+/** Resolve the parent of a file without following the final component.
+ * POSIX resolves parent symlinks; Windows makes the path absolute.
+ * Returns 0 on success, -1 on failure. */
+int platform_resolve_file_parent(const char *path, char *resolved, size_t capacity);
+
+/** Test for a regular file without following a symlink at the final component. */
+bool platform_is_regular_file_nofollow(const char *path);
+
+/** Sync directory entries. On Windows, no extra operation is needed after a
+ * write-through rename. Returns 0 on success, -1 on failure. */
+int platform_sync_directory(const char *path);
+int platform_sync_parent_directory(const char *path);
+
+/** Open a regular file for binary reading. POSIX requires owner-only access
+ * and ownership by the effective user or root. Windows uses the file's ACL.
+ * The caller owns the returned stream. Returns NULL on failure. */
+FILE *platform_fopen_private_read(const char *path);
+
 /**
  * @brief Create directories recursively (mkdir -p equivalent)
  *
