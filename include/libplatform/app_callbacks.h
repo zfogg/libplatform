@@ -1,4 +1,6 @@
 #pragma once
+#include <libplatform/api.h>
+
 
 #ifdef __cplusplus
 extern "C" {
@@ -12,8 +14,8 @@ typedef struct {
   void *debug_context;
 } platform_app_callbacks_t;
 
-void platform_app_callbacks_register(const platform_app_callbacks_t *callbacks);
-const platform_app_callbacks_t *platform_app_callbacks_get(void);
+PLATFORM_API void platform_app_callbacks_register(const platform_app_callbacks_t *callbacks);
+PLATFORM_API const platform_app_callbacks_t *platform_app_callbacks_get(void);
 
 #ifdef __cplusplus
 }

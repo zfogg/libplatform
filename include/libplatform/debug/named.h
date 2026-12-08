@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file debug/named.h
@@ -71,7 +72,7 @@ extern "C" {
  * Must be called once at startup before any named_register() calls.
  * Typically called from lock_debug_init().
  */
-int named_init(void);
+PLATFORM_API int named_init(void);
 
 /**
  * @brief Destroy the named object registry
@@ -80,7 +81,7 @@ int named_init(void);
  * Cleans up all registered names and internal structures.
  * Typically called from lock_debug_destroy().
  */
-void named_destroy(void);
+PLATFORM_API void named_destroy(void);
 
 /**
  * @brief Register a resource with an auto-suffixed name, type, and location info
@@ -103,7 +104,7 @@ void named_destroy(void);
  * Multiple registrations of the same key will overwrite the previous entry.
  * In release builds (NDEBUG), this is a no-op and returns base_name.
  */
-const char *named_register(uintptr_t key, const char *base_name, const char *type, const char *format_spec,
+PLATFORM_API const char *named_register(uintptr_t key, const char *base_name, const char *type, const char *format_spec,
                            const char *file, int line, const char *func, uintptr_t parent_key);
 
 /**
@@ -127,7 +128,7 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
  *
  * In release builds (NDEBUG), this is a no-op and returns "?".
  */
-const char *named_register_fmt(uintptr_t key, const char *type, const char *format_spec, const char *file, int line,
+PLATFORM_API const char *named_register_fmt(uintptr_t key, const char *type, const char *format_spec, const char *file, int line,
                                const char *func, const char *fmt, ...);
 
 /**
@@ -138,7 +139,7 @@ const char *named_register_fmt(uintptr_t key, const char *type, const char *form
  * Removes the resource from the registry. Safe to call multiple times for the
  * same key (idempotent).
  */
-void named_unregister(uintptr_t key);
+PLATFORM_API void named_unregister(uintptr_t key);
 
 /**
  * @brief Update the registered name for a resource with a new base name
@@ -153,7 +154,7 @@ void named_unregister(uintptr_t key);
  *
  * In release builds (NDEBUG), this is a no-op and returns NULL.
  */
-const char *named_update_name(uintptr_t key, const char *new_base_name);
+PLATFORM_API const char *named_update_name(uintptr_t key, const char *new_base_name);
 
 /**
  * @brief Look up the registered name for a resource
@@ -166,7 +167,7 @@ const char *named_update_name(uintptr_t key, const char *new_base_name);
  *
  * In release builds (NDEBUG), this always returns NULL.
  */
-const char *named_get(uintptr_t key);
+PLATFORM_API const char *named_get(uintptr_t key);
 
 /** Copied display metadata; never contains pointers into a live registry entry. */
 /**
@@ -184,9 +185,9 @@ typedef struct {
  * Returns false if absent, busy, or the metadata exceeds the output buffers.
  * These copies identify objects; they do not pin objects for dereferencing.
  */
-bool named_metadata_copy(uintptr_t key, named_metadata_t *output);
-bool named_fd_metadata_copy(int fd, named_metadata_t *output);
-bool named_packet_metadata_copy(int packet_type, named_metadata_t *output);
+PLATFORM_API bool named_metadata_copy(uintptr_t key, named_metadata_t *output);
+PLATFORM_API bool named_fd_metadata_copy(int fd, named_metadata_t *output);
+PLATFORM_API bool named_packet_metadata_copy(int packet_type, named_metadata_t *output);
 
 /**
  * @brief Look up the registered type for a resource
@@ -199,10 +200,10 @@ bool named_packet_metadata_copy(int packet_type, named_metadata_t *output);
  *
  * In release builds (NDEBUG), this always returns NULL.
  */
-const char *named_get_type(uintptr_t key);
+PLATFORM_API const char *named_get_type(uintptr_t key);
 
 /** Check a type prefix in copied metadata; false if absent, uninitialized or busy. */
-bool named_registry_has_type(const char *type, size_t length);
+PLATFORM_API bool named_registry_has_type(const char *type, size_t length);
 
 /**
  * @brief Get the format specifier for a registered named object
@@ -215,7 +216,7 @@ bool named_registry_has_type(const char *type, size_t length);
  *
  * In release builds (NDEBUG), this always returns NULL.
  */
-const char *named_get_format_spec(uintptr_t key);
+PLATFORM_API const char *named_get_format_spec(uintptr_t key);
 
 /**
  * @brief Register a file descriptor with namespace encoding
@@ -231,7 +232,7 @@ const char *named_get_format_spec(uintptr_t key);
  * format; otherwise auto-generates as "fd=N".
  * In release builds (NDEBUG), this is a no-op and returns "fd=%d" string.
  */
-const char *named_register_fd(int fd, const char *name, const char *file, int line, const char *func);
+PLATFORM_API const char *named_register_fd(int fd, const char *name, const char *file, int line, const char *func);
 
 /**
  * @brief Look up a registered file descriptor
@@ -242,7 +243,7 @@ const char *named_register_fd(int fd, const char *name, const char *file, int li
  * Looks up an FD using the same namespace encoding as named_register_fd().
  * In release builds (NDEBUG), this always returns NULL.
  */
-const char *named_get_fd(int fd);
+PLATFORM_API const char *named_get_fd(int fd);
 
 /**
  * @brief Get the format specifier for a registered file descriptor
@@ -250,7 +251,7 @@ const char *named_get_fd(int fd);
  * @return Format specifier string (e.g., "%d"), or NULL if not registered
  * @ingroup debug_util
  */
-const char *named_get_fd_format_spec(int fd);
+PLATFORM_API const char *named_get_fd_format_spec(int fd);
 
 /**
  * @brief Register a packet type with namespace encoding
@@ -265,7 +266,7 @@ const char *named_get_fd_format_spec(int fd);
  * with FDs or other numeric values. Name is auto-generated as "PACKET_TYPE=%d".
  * In release builds (NDEBUG), this is a no-op and returns "PACKET_TYPE=%d" string.
  */
-const char *named_register_packet_type(int pkt_type, const char *file, int line, const char *func);
+PLATFORM_API const char *named_register_packet_type(int pkt_type, const char *file, int line, const char *func);
 
 /**
  * @brief Look up a registered packet type
@@ -276,7 +277,7 @@ const char *named_register_packet_type(int pkt_type, const char *file, int line,
  * Looks up a packet type using the same namespace encoding as named_register_packet_type().
  * In release builds (NDEBUG), this always returns NULL.
  */
-const char *named_get_packet_type(int pkt_type);
+PLATFORM_API const char *named_get_packet_type(int pkt_type);
 
 /**
  * @brief Get the format specifier for a registered packet type
@@ -284,7 +285,7 @@ const char *named_get_packet_type(int pkt_type);
  * @return Format specifier string (e.g., "%d"), or NULL if not registered
  * @ingroup debug_util
  */
-const char *named_get_packet_type_format_spec(int pkt_type);
+PLATFORM_API const char *named_get_packet_type_format_spec(int pkt_type);
 
 /**
  * @brief Look up an integer ID by type name and value
@@ -298,7 +299,7 @@ const char *named_get_packet_type_format_spec(int pkt_type);
  * Enables formatting of patterns like "socket 12" → "socket/server_listener (socket=12)".
  * In release builds (NDEBUG), this always returns NULL.
  */
-const char *named_get_by_type_and_id(const char *type_name, size_t type_len, int id);
+PLATFORM_API const char *named_get_by_type_and_id(const char *type_name, size_t type_len, int id);
 
 /**
  * @brief Format a description string for logging
@@ -314,7 +315,7 @@ const char *named_get_by_type_and_id(const char *type_name, size_t type_len, int
  * If the key is not registered, returns just the type_hint.
  * In release builds (NDEBUG), this always returns "?".
  */
-const char *named_describe(uintptr_t key, const char *type_hint);
+PLATFORM_API const char *named_describe(uintptr_t key, const char *type_hint);
 
 /**
  * @brief Convert a thread handle to a registry key
@@ -327,7 +328,7 @@ const char *named_describe(uintptr_t key, const char *type_hint);
  *
  * This function is defined in lib/platform/posix/thread.c or lib/platform/windows/thread.c
  */
-uintptr_t thread_to_key(platform_thread_t thread);
+PLATFORM_API uintptr_t thread_to_key(platform_thread_t thread);
 
 // ============================================================================
 // Convenience Macros — Pointer-based Registration
@@ -909,7 +910,7 @@ uintptr_t thread_to_key(platform_thread_t thread);
  * This is a function (not a macro) to handle the opaque platform_thread_t type
  * properly, converting it through thread_to_key().
  */
-const char *named_describe_thread(void *thread);
+PLATFORM_API const char *named_describe_thread(void *thread);
 
 // ============================================================================
 // Registry Iteration
@@ -1024,7 +1025,7 @@ typedef void (*named_iter_callback_t)(uintptr_t key, const char *name, void *use
  * This should be called once during initialization to enable packet type
  * identification in log message formatting.
  */
-void named_registry_register_packet_types(void);
+PLATFORM_API void named_registry_register_packet_types(void);
 
 /**
  * @brief Iterate through all registered entries
@@ -1040,7 +1041,7 @@ void named_registry_register_packet_types(void);
  * Keys do not pin objects: use named_registry_read() before accessing an object
  * that can be destroyed. Callbacks can block and are outside this guarantee.
  */
-int named_registry_for_each(named_iter_callback_t callback, void *user_data, bool *completed);
+PLATFORM_API int named_registry_for_each(named_iter_callback_t callback, void *user_data, bool *completed);
 
 /**
  * Read a registered object while preventing concurrent unregistration.
@@ -1048,7 +1049,7 @@ int named_registry_for_each(named_iter_callback_t callback, void *user_data, boo
  * Owners must unregister before freeing the object. Returns false if absent,
  * if the registered type does not match, or if the registry is busy.
  */
-bool named_registry_read(uintptr_t key, const char *type, void (*read_object)(uintptr_t, void *), void *user_data);
+PLATFORM_API bool named_registry_read(uintptr_t key, const char *type, void (*read_object)(uintptr_t, void *), void *user_data);
 
 /** Nonblocking protected visit. Callbacks may only copy data (no logging,
  * allocation, or registry calls). If capacity is insufficient, no callbacks
@@ -1056,7 +1057,7 @@ bool named_registry_read(uintptr_t key, const char *type, void (*read_object)(ui
  */
 typedef void (*named_snapshot_fn)(uintptr_t key, uint64_t generation, const char *name, const char *type,
                                   const char *file, int line, void *data);
-int named_registry_try_snapshot(size_t capacity, size_t *required, bool *completed,
+PLATFORM_API int named_registry_try_snapshot(size_t capacity, size_t *required, bool *completed,
                                               named_snapshot_fn copy, void *data);
 
 /**
@@ -1178,7 +1179,7 @@ int named_registry_try_snapshot(size_t capacity, size_t *required, bool *complet
   } while (0)
 
 /** Print a synchronized hash-table summary without logging under its lock. */
-void named_print_hash_stats(void);
+PLATFORM_API void named_print_hash_stats(void);
 
 #ifdef __cplusplus
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include <libplatform/api.h>
 
 /**
  * @file platform/terminal.h
@@ -207,9 +208,9 @@ typedef struct {
  *
  * @ingroup platform_terminal
  */
-int terminal_get_size(terminal_size_t *size);
+PLATFORM_API int terminal_get_size(terminal_size_t *size);
 /** Query physical dimensions of an output descriptor without option fallbacks. */
-int terminal_get_size_fd(int fd, terminal_size_t *size);
+PLATFORM_API int terminal_get_size_fd(int fd, terminal_size_t *size);
 
 /** Per-consumer resize state; initialize size to the last advertised dimensions.
  * @brief The useful part of terminal resize watcher is in `size`: together they describe what is pending, who owns it, and how much data is valid. Keep the object with its parent operation and use the parent cleanup path.
@@ -221,7 +222,7 @@ typedef struct {
 /** Query physical dimensions and report changes from the watcher's last sample.
  * On failure, changed is false and the previous dimensions are retained.
  * The descriptor must refer to a terminal; redirected output is not a resize. */
-int terminal_resize_poll(terminal_resize_watcher_t *watcher, int fd, bool *changed);
+PLATFORM_API int terminal_resize_poll(terminal_resize_watcher_t *watcher, int fd, bool *changed);
 
 /**
  * @brief Set terminal to raw mode
@@ -241,7 +242,7 @@ int terminal_resize_poll(terminal_resize_watcher_t *watcher, int fd, bool *chang
  *
  * @ingroup platform_terminal
  */
-int terminal_set_raw_mode(bool enable);
+PLATFORM_API int terminal_set_raw_mode(bool enable);
 
 /**
  * @brief Set terminal echo mode
@@ -257,7 +258,7 @@ int terminal_set_raw_mode(bool enable);
  *
  * @ingroup platform_terminal
  */
-int terminal_set_echo(bool enable);
+PLATFORM_API int terminal_set_echo(bool enable);
 
 /**
  * @brief Check if terminal supports color
@@ -272,7 +273,7 @@ int terminal_set_echo(bool enable);
  *
  * @ingroup platform_terminal
  */
-bool terminal_supports_color(void);
+PLATFORM_API bool terminal_supports_color(void);
 
 /**
  * @brief Check if terminal supports unicode
@@ -286,7 +287,7 @@ bool terminal_supports_color(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_supports_unicode(void);
+PLATFORM_API bool terminal_supports_unicode(void);
 
 /**
  * @brief Check if terminal supports UTF-8
@@ -300,7 +301,7 @@ bool terminal_supports_unicode(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_supports_utf8(void);
+PLATFORM_API bool terminal_supports_utf8(void);
 /** Effective UTF-8 policy: 0=auto, 1=force on, -1=force off. */
 typedef enum {
   TERMINAL_UTF8_SETTING_AUTO = 0,
@@ -314,7 +315,7 @@ typedef enum {
   TERMINAL_COLOR_SETTING_FALSE = -1
 } terminal_color_setting_t;
 
-bool terminal_should_use_utf8(terminal_utf8_setting_t user_setting);
+PLATFORM_API bool terminal_should_use_utf8(terminal_utf8_setting_t user_setting);
 
 /**
  * @brief Clear the terminal screen
@@ -330,7 +331,7 @@ bool terminal_should_use_utf8(terminal_utf8_setting_t user_setting);
  *
  * @ingroup platform_terminal
  */
-int terminal_clear_screen(void);
+PLATFORM_API int terminal_clear_screen(void);
 
 /**
  * @brief Move cursor to specified position
@@ -348,7 +349,7 @@ int terminal_clear_screen(void);
  *
  * @ingroup platform_terminal
  */
-int terminal_move_cursor(int row, int col);
+PLATFORM_API int terminal_move_cursor(int row, int col);
 
 /**
  * @brief Move cursor relative to current position
@@ -364,7 +365,7 @@ int terminal_move_cursor(int row, int col);
  *
  * @ingroup platform_terminal
  */
-int terminal_move_cursor_relative(int offset);
+PLATFORM_API int terminal_move_cursor_relative(int offset);
 
 /**
  * @brief Enable ANSI escape sequences
@@ -379,7 +380,7 @@ int terminal_move_cursor_relative(int offset);
  *
  * @ingroup platform_terminal
  */
-void terminal_enable_ansi(void);
+PLATFORM_API void terminal_enable_ansi(void);
 
 /**
  * @brief Set terminal buffering mode
@@ -399,7 +400,7 @@ void terminal_enable_ansi(void);
  *
  * @ingroup platform_terminal
  */
-int terminal_set_buffering(bool line_buffered);
+PLATFORM_API int terminal_set_buffering(bool line_buffered);
 
 /**
  * @brief Flush terminal output
@@ -414,7 +415,7 @@ int terminal_set_buffering(bool line_buffered);
  *
  * @ingroup platform_terminal
  */
-int terminal_flush(int fd);
+PLATFORM_API int terminal_flush(int fd);
 
 /**
  * @brief Get current cursor position
@@ -431,7 +432,7 @@ int terminal_flush(int fd);
  *
  * @ingroup platform_terminal
  */
-int terminal_get_cursor_position(int *row, int *col);
+PLATFORM_API int terminal_get_cursor_position(int *row, int *col);
 
 /**
  * @brief Save cursor position
@@ -446,7 +447,7 @@ int terminal_get_cursor_position(int *row, int *col);
  *
  * @ingroup platform_terminal
  */
-int terminal_save_cursor(void);
+PLATFORM_API int terminal_save_cursor(void);
 
 /**
  * @brief Restore saved cursor position
@@ -460,7 +461,7 @@ int terminal_save_cursor(void);
  *
  * @ingroup platform_terminal
  */
-int terminal_restore_cursor(void);
+PLATFORM_API int terminal_restore_cursor(void);
 
 /**
  * @brief Set terminal window title
@@ -478,12 +479,12 @@ int terminal_restore_cursor(void);
  *
  * @ingroup platform_terminal
  */
-int terminal_set_title(const char *title);
+PLATFORM_API int terminal_set_title(const char *title);
 /** Set a UTF-8 title on a TTY descriptor. Redirected descriptors are a no-op. */
-int terminal_set_title_fd(int fd, const char *title);
+PLATFORM_API int terminal_set_title_fd(int fd, const char *title);
 /** Save/restore the terminal title around an interactive application lifetime. */
-int terminal_title_save(int fd);
-int terminal_title_restore(int fd);
+PLATFORM_API int terminal_title_save(int fd);
+PLATFORM_API int terminal_title_restore(int fd);
 
 /**
  * @brief Ring terminal bell
@@ -497,7 +498,7 @@ int terminal_title_restore(int fd);
  *
  * @ingroup platform_terminal
  */
-int terminal_ring_bell(void);
+PLATFORM_API int terminal_ring_bell(void);
 
 /**
  * @brief Hide terminal cursor
@@ -514,7 +515,7 @@ int terminal_ring_bell(void);
  *
  * @ingroup platform_terminal
  */
-int terminal_cursor_hide(void);
+PLATFORM_API int terminal_cursor_hide(void);
 
 /**
  * @brief Show terminal cursor
@@ -526,7 +527,7 @@ int terminal_cursor_hide(void);
  *
  * @ingroup platform_terminal
  */
-int terminal_cursor_show(void);
+PLATFORM_API int terminal_cursor_show(void);
 
 /**
  * @brief Set scroll region
@@ -545,7 +546,7 @@ int terminal_cursor_show(void);
  *
  * @ingroup platform_terminal
  */
-int terminal_set_scroll_region(int top, int bottom);
+PLATFORM_API int terminal_set_scroll_region(int top, int bottom);
 
 /**
  * @brief Reset terminal to default state
@@ -565,7 +566,7 @@ int terminal_set_scroll_region(int top, int bottom);
  *
  * @ingroup platform_terminal
  */
-int terminal_reset(int fd);
+PLATFORM_API int terminal_reset(int fd);
 
 /**
  * @brief Move cursor to home position (top-left)
@@ -581,7 +582,7 @@ int terminal_reset(int fd);
  *
  * @ingroup platform_terminal
  */
-int terminal_cursor_home(int fd);
+PLATFORM_API int terminal_cursor_home(int fd);
 
 /**
  * @brief Clear terminal scrollback buffer
@@ -598,7 +599,7 @@ int terminal_cursor_home(int fd);
  *
  * @ingroup platform_terminal
  */
-int terminal_clear_scrollback(int fd);
+PLATFORM_API int terminal_clear_scrollback(int fd);
 
 /** @} */
 
@@ -708,9 +709,9 @@ typedef struct terminal_options {
   bool snapshot_mode;
 } terminal_options_t;
 
-void terminal_input_lock(void);
-bool terminal_input_trylock(void);
-void terminal_input_unlock(void);
+PLATFORM_API void terminal_input_lock(void);
+PLATFORM_API bool terminal_input_trylock(void);
+PLATFORM_API void terminal_input_unlock(void);
 
 /**
  * @brief Complete terminal capabilities structure
@@ -837,8 +838,8 @@ typedef struct {
  *
  * @ingroup platform_terminal
  */
-terminal_capabilities_t detect_terminal_capabilities(const terminal_options_t *options);
-void detect_terminal_capabilities_into(const terminal_options_t *options, terminal_capabilities_t *out);
+PLATFORM_API terminal_capabilities_t detect_terminal_capabilities(const terminal_options_t *options);
+PLATFORM_API void detect_terminal_capabilities_into(const terminal_options_t *options, terminal_capabilities_t *out);
 
 /**
  * @brief Get current TTY information
@@ -853,7 +854,7 @@ void detect_terminal_capabilities_into(const terminal_options_t *options, termin
  *
  * @ingroup platform_terminal
  */
-tty_info_t get_current_tty(void);
+PLATFORM_API tty_info_t get_current_tty(void);
 
 /**
  * @brief Check if a TTY path is valid
@@ -868,7 +869,7 @@ tty_info_t get_current_tty(void);
  *
  * @ingroup platform_terminal
  */
-bool is_valid_tty_path(const char *path);
+PLATFORM_API bool is_valid_tty_path(const char *path);
 
 /**
  * @brief Get terminal size with multiple fallback methods
@@ -887,7 +888,7 @@ bool is_valid_tty_path(const char *path);
  *
  * @ingroup platform_terminal
  */
-int get_terminal_size(unsigned short int *width, unsigned short int *height);
+PLATFORM_API int get_terminal_size(unsigned short int *width, unsigned short int *height);
 
 /**
  * @brief Get name of color level
@@ -902,7 +903,7 @@ int get_terminal_size(unsigned short int *width, unsigned short int *height);
  *
  * @ingroup platform_terminal
  */
-const char *terminal_color_level_name(terminal_color_mode_t level);
+PLATFORM_API const char *terminal_color_level_name(terminal_color_mode_t level);
 
 /**
  * @brief Get summary string of terminal capabilities
@@ -918,7 +919,7 @@ const char *terminal_color_level_name(terminal_color_mode_t level);
  *
  * @ingroup platform_terminal
  */
-const char *terminal_capabilities_summary(const terminal_capabilities_t *caps);
+PLATFORM_API const char *terminal_capabilities_summary(const terminal_capabilities_t *caps);
 
 /**
  * @brief Test terminal output modes
@@ -932,7 +933,7 @@ const char *terminal_capabilities_summary(const terminal_capabilities_t *caps);
  *
  * @ingroup platform_terminal
  */
-void test_terminal_output_modes(void);
+PLATFORM_API void test_terminal_output_modes(void);
 
 /**
  * @brief Apply command-line overrides to detected capabilities
@@ -951,8 +952,8 @@ void test_terminal_output_modes(void);
  *
  * @ingroup platform_terminal
  */
-terminal_capabilities_t apply_color_mode_override(terminal_capabilities_t caps, const terminal_options_t *options);
-void apply_color_mode_override_into(const terminal_capabilities_t *caps, const terminal_options_t *options,
+PLATFORM_API terminal_capabilities_t apply_color_mode_override(terminal_capabilities_t caps, const terminal_options_t *options);
+PLATFORM_API void apply_color_mode_override_into(const terminal_capabilities_t *caps, const terminal_options_t *options,
                                     terminal_capabilities_t *out);
 
 /**
@@ -970,7 +971,7 @@ void apply_color_mode_override_into(const terminal_capabilities_t *caps, const t
  *
  * @ingroup platform_terminal
  */
-bool terminal_should_color_output(int fd, const terminal_options_t *options);
+PLATFORM_API bool terminal_should_color_output(int fd, const terminal_options_t *options);
 
 /**
  * @brief Format a clickable, underlined OSC 8 terminal link.
@@ -985,7 +986,7 @@ bool terminal_should_color_output(int fd, const terminal_options_t *options);
  * On failure a nonempty output buffer is cleared; escape sequences are never
  * truncated. The return count excludes the terminating NUL.
  */
-int terminal_format_hyperlink(char *buffer, size_t capacity, const char *url, const char *label, bool enabled);
+PLATFORM_API int terminal_format_hyperlink(char *buffer, size_t capacity, const char *url, const char *label, bool enabled);
 
 /**
  * @brief Get current color mode considering all overrides
@@ -999,7 +1000,7 @@ int terminal_format_hyperlink(char *buffer, size_t capacity, const char *url, co
  *
  * @ingroup platform_terminal
  */
-terminal_color_mode_t terminal_get_effective_color_mode(const terminal_options_t *options);
+PLATFORM_API terminal_color_mode_t terminal_get_effective_color_mode(const terminal_options_t *options);
 
 /**
  * @brief Detect if terminal theme is dark
@@ -1022,7 +1023,7 @@ terminal_color_mode_t terminal_get_effective_color_mode(const terminal_options_t
  *
  * @ingroup platform_terminal
  */
-bool terminal_has_dark_background(void);
+PLATFORM_API bool terminal_has_dark_background(void);
 
 /**
  * @brief Query terminal background color using OSC 11 escape sequence
@@ -1041,7 +1042,7 @@ bool terminal_has_dark_background(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g, uint8_t *bg_b);
+PLATFORM_API bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g, uint8_t *bg_b);
 
 /** @} */
 
@@ -1076,7 +1077,7 @@ bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g, uint8_t *bg_b
  *
  * @ingroup platform_terminal
  */
-bool terminal_should_use_control_sequences(int fd, bool user_setting);
+PLATFORM_API bool terminal_should_use_control_sequences(int fd, bool user_setting);
 
 /* ============================================================================
  * Interactive Mode and TTY State Detection
@@ -1100,7 +1101,7 @@ bool terminal_should_use_control_sequences(int fd, bool user_setting);
  *
  * @ingroup platform_terminal
  */
-bool terminal_is_stdin_tty(void);
+PLATFORM_API bool terminal_is_stdin_tty(void);
 
 /**
  * @brief Check if stdout is connected to a TTY
@@ -1119,7 +1120,7 @@ bool terminal_is_stdin_tty(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_is_stdout_tty(void);
+PLATFORM_API bool terminal_is_stdout_tty(void);
 
 /**
  * @brief Check if stderr is connected to a TTY
@@ -1135,7 +1136,7 @@ bool terminal_is_stdout_tty(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_is_stderr_tty(void);
+PLATFORM_API bool terminal_is_stderr_tty(void);
 
 /**
  * @brief Check if the session is fully interactive
@@ -1162,7 +1163,7 @@ bool terminal_is_stderr_tty(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_is_interactive(void);
+PLATFORM_API bool terminal_is_interactive(void);
 
 /**
  * @brief Check if stdout is piped or redirected
@@ -1186,10 +1187,10 @@ bool terminal_is_interactive(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_is_piped_output(void);
+PLATFORM_API bool terminal_is_piped_output(void);
 
 /** Return true when stdout is redirected and logs must not use it. */
-bool terminal_should_force_stderr(void);
+PLATFORM_API bool terminal_should_force_stderr(void);
 
 /**
  * @brief Determine if logs should be forced to stderr
@@ -1216,7 +1217,7 @@ bool terminal_should_force_stderr(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_should_force_stderr(void);
+PLATFORM_API bool terminal_should_force_stderr(void);
 
 /**
  * @brief Choose output file descriptor for logging based on level and interactivity
@@ -1268,7 +1269,7 @@ bool terminal_should_force_stderr(void);
  *
  * @ingroup platform_terminal
  */
-bool terminal_can_prompt_user(bool user_setting);
+PLATFORM_API bool terminal_can_prompt_user(bool user_setting);
 
 /* ============================================================================
  * Console Control and TTY Operations
@@ -1316,7 +1317,7 @@ typedef bool (*console_ctrl_handler_t)(console_ctrl_event_t event);
  *
  * @ingroup platform_terminal
  */
-bool platform_set_console_ctrl_handler(console_ctrl_handler_t handler);
+PLATFORM_API bool platform_set_console_ctrl_handler(console_ctrl_handler_t handler);
 
 /**
  * @brief Check if a file descriptor is a terminal
@@ -1325,7 +1326,7 @@ bool platform_set_console_ctrl_handler(console_ctrl_handler_t handler);
  *
  * @ingroup platform_terminal
  */
-int platform_isatty(int fd);
+PLATFORM_API int platform_isatty(int fd);
 
 /**
  * @brief Get the name of the terminal associated with a file descriptor
@@ -1338,7 +1339,7 @@ int platform_isatty(int fd);
  *
  * @ingroup platform_terminal
  */
-const char *platform_ttyname(int fd);
+PLATFORM_API const char *platform_ttyname(int fd);
 
 /* ============================================================================
  * Renderer Color Selection (Cross-Platform Abstraction)
@@ -1356,7 +1357,7 @@ const char *platform_ttyname(int fd);
  *
  * @ingroup platform_terminal
  */
-void terminal_get_default_foreground_color(int theme, uint8_t *out_r, uint8_t *out_g, uint8_t *out_b);
+PLATFORM_API void terminal_get_default_foreground_color(int theme, uint8_t *out_r, uint8_t *out_g, uint8_t *out_b);
 
 /**
  * @brief Get theme-aware default background color for pixel renderers
@@ -1370,7 +1371,7 @@ void terminal_get_default_foreground_color(int theme, uint8_t *out_r, uint8_t *o
  *
  * @ingroup platform_terminal
  */
-void terminal_get_default_background_color(int theme, uint8_t *out_r, uint8_t *out_g, uint8_t *out_b);
+PLATFORM_API void terminal_get_default_background_color(int theme, uint8_t *out_r, uint8_t *out_g, uint8_t *out_b);
 
 /**
  * @brief Get effective terminal width with fallback priority
@@ -1408,7 +1409,7 @@ void terminal_get_default_background_color(int theme, uint8_t *out_r, uint8_t *o
  *
  * @ingroup platform_terminal
  */
-unsigned short int terminal_get_effective_width(int width_option, unsigned short fallback_width);
+PLATFORM_API unsigned short int terminal_get_effective_width(int width_option, unsigned short fallback_width);
 
 /**
  * @brief Get effective terminal height with fallback priority
@@ -1446,7 +1447,7 @@ unsigned short int terminal_get_effective_width(int width_option, unsigned short
  *
  * @ingroup platform_terminal
  */
-unsigned short int terminal_get_effective_height(int height_option, unsigned short fallback_height);
+PLATFORM_API unsigned short int terminal_get_effective_height(int height_option, unsigned short fallback_height);
 
 /** @} */
 
@@ -1485,7 +1486,7 @@ typedef void (*terminal_resize_callback_t)(int cols, int rows);
  *
  * @ingroup platform_terminal
  */
-int terminal_start_resize_detection(terminal_resize_callback_t callback);
+PLATFORM_API int terminal_start_resize_detection(terminal_resize_callback_t callback);
 
 /**
  * @brief Stop Windows console resize detection thread
@@ -1498,14 +1499,14 @@ int terminal_start_resize_detection(terminal_resize_callback_t callback);
  *
  * @ingroup platform_terminal
  */
-void terminal_stop_resize_detection(void);
+PLATFORM_API void terminal_stop_resize_detection(void);
 
 /** @} */
 #else
 /**
  * @brief No-op stub on POSIX platforms (no resize detection thread)
  */
-void terminal_stop_resize_detection(void);
+PLATFORM_API void terminal_stop_resize_detection(void);
 #endif
 
 #ifdef __cplusplus

@@ -7,4 +7,6 @@
 #include <sys/socket.h>
 #endif
 
-int format_ip_address(int family, const struct sockaddr *address, char *output, size_t output_size);
+#include <libplatform/api.h>
+
+PLATFORM_API int format_ip_address(int family, const struct sockaddr *address, char *output, size_t output_size);

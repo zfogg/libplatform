@@ -1,8 +1,9 @@
 #pragma once
+#include <libplatform/api.h>
 
-#include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <libplatform/atomic.h>
 #include <libplatform/rwlock.h>
 #include <libplatform/mutex.h>
 #include <libplatform/cond.h>
@@ -60,7 +61,7 @@ typedef enum {
  * Combines init/shutdown state with mutex or rwlock initialization.
  */
 typedef struct {
-  atomic_uint_fast64_t state;      ///< lifecycle_state_t enum value
+  LIBPLATFORM_ATOMIC(uint_fast64_t) state; ///< lifecycle_state_t enum value
   lifecycle_sync_type_t sync_type; ///< Type of sync primitive (if any)
   union {
     mutex_t *mutex;   ///< Pointer to mutex (if sync_type == LIFECYCLE_SYNC_MUTEX)
@@ -91,7 +92,7 @@ typedef struct {
  * Suitable for single-threaded startup or contexts where the caller
  * guarantees serialization. If lc->sync_type != SYNC_NONE, initializes the sync primitive.
  */
-bool lifecycle_init(lifecycle_t *lc, const char *name);
+PLATFORM_API bool lifecycle_init(lifecycle_t *lc, const char *name);
 
 /**
  * Lock-free concurrent initialization: CAS UNINIT → INITIALIZING.
@@ -111,7 +112,7 @@ bool lifecycle_init(lifecycle_t *lc, const char *name);
  * Safe for concurrent callers. Exactly one caller gets true (the CAS winner).
  * Other concurrent callers do not wait for the winner to finish initialization.
  */
-bool lifecycle_init_once(lifecycle_t *lc);
+PLATFORM_API bool lifecycle_init_once(lifecycle_t *lc);
 
 /**
  * Commit successful initialization: INITIALIZING → INITIALIZED.
@@ -122,7 +123,7 @@ bool lifecycle_init_once(lifecycle_t *lc);
  * Publishes the completed resource to callers checking lifecycle_is_initialized().
  * Must be called by the lifecycle_init_once() winner after successful init work.
  */
-void lifecycle_init_commit(lifecycle_t *lc);
+PLATFORM_API void lifecycle_init_commit(lifecycle_t *lc);
 
 /**
  * Abort failed initialization: INITIALIZING → UNINITIALIZED.
@@ -132,7 +133,7 @@ void lifecycle_init_commit(lifecycle_t *lc);
  *
  * Allows the next caller to retry initialization.
  */
-void lifecycle_init_abort(lifecycle_t *lc);
+PLATFORM_API void lifecycle_init_abort(lifecycle_t *lc);
 
 /**
  * Regular shutdown: INITIALIZED → UNINITIALIZED.
@@ -144,7 +145,7 @@ void lifecycle_init_abort(lifecycle_t *lc);
  * Allows re-initialization after shutdown (unlike shutdown_forever).
  * If lc->sync_type != SYNC_NONE, destroys the sync primitive.
  */
-bool lifecycle_shutdown(lifecycle_t *lc);
+PLATFORM_API bool lifecycle_shutdown(lifecycle_t *lc);
 
 /**
  * Permanent shutdown: any non-DEAD → DEAD.
@@ -157,7 +158,7 @@ bool lifecycle_shutdown(lifecycle_t *lc);
  * Spins if called while init_once is in progress (INITIALIZING state).
  * Used for modules that must never be re-initialized.
  */
-bool lifecycle_shutdown_forever(lifecycle_t *lc);
+PLATFORM_API bool lifecycle_shutdown_forever(lifecycle_t *lc);
 
 /**
  * Query: is module in INITIALIZED state?
@@ -167,7 +168,7 @@ bool lifecycle_shutdown_forever(lifecycle_t *lc);
  *
  * Load-only, no side effects. Safe to call from any thread.
  */
-bool lifecycle_is_initialized(const lifecycle_t *lc);
+PLATFORM_API bool lifecycle_is_initialized(const lifecycle_t *lc);
 
 /**
  * Query: is module in DEAD state?
@@ -177,7 +178,7 @@ bool lifecycle_is_initialized(const lifecycle_t *lc);
  *
  * Load-only, no side effects. Safe to call from any thread.
  */
-bool lifecycle_is_dead(const lifecycle_t *lc);
+PLATFORM_API bool lifecycle_is_dead(const lifecycle_t *lc);
 
 /**
  * Reset initialized module: INITIALIZED → UNINITIALIZED.
@@ -190,7 +191,7 @@ bool lifecycle_is_dead(const lifecycle_t *lc);
  * If lc->sync_type != SYNC_NONE, destroys the sync primitive (will be recreated on next init).
  * Used for modules that support reset/reinit cycles (e.g., client crypto reconnect).
  */
-bool lifecycle_reset(lifecycle_t *lc);
+PLATFORM_API bool lifecycle_reset(lifecycle_t *lc);
 
 /**
  * Lock-free concurrent destruction: CAS INITIALIZED → DESTROYING.
@@ -210,7 +211,7 @@ bool lifecycle_reset(lifecycle_t *lc);
  * Prevents double-join and other double-cleanup issues when multiple threads
  * call cleanup functions concurrently.
  */
-bool lifecycle_destroy_once(lifecycle_t *lc);
+PLATFORM_API bool lifecycle_destroy_once(lifecycle_t *lc);
 
 /**
  * Commit successful destruction: DESTROYING → UNINITIALIZED.
@@ -220,7 +221,7 @@ bool lifecycle_destroy_once(lifecycle_t *lc);
  *
  * Returns the module to UNINITIALIZED state, allowing future re-initialization.
  */
-void lifecycle_destroy_commit(lifecycle_t *lc);
+PLATFORM_API void lifecycle_destroy_commit(lifecycle_t *lc);
 
 /**
  * @defgroup lifecycle_sync Lifecycle with Sync Primitives

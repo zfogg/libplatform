@@ -31,6 +31,7 @@ set(LIBPLATFORM_UTF8PROC_TARGET "" CACHE STRING
   "Existing CMake target providing utf8proc; consumers should pass their shared target")
 set(LIBPLATFORM_UTF8PROC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/utf8proc" CACHE PATH
   "utf8proc source directory used when LIBPLATFORM_UTF8PROC_TARGET is not supplied")
+include("${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake")
 include(GNUInstallDirs)
 
 if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN AND NOT USE_MUSL)
@@ -67,6 +68,7 @@ if(NOT LIBPLATFORM_UTF8PROC_TARGET OR NOT TARGET "${LIBPLATFORM_UTF8PROC_TARGET}
 endif()
 
 add_library(libplatform-objects OBJECT)
+cmake_utils_set_explicit_api(libplatform-objects)
 set_target_properties(libplatform-objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if(LIBPLATFORM_BUILD_SHARED)
   add_library(libplatform SHARED $<TARGET_OBJECTS:libplatform-objects>)
@@ -82,9 +84,10 @@ if(USE_MUSL)
   target_compile_definitions(libplatform-objects PRIVATE USE_MUSL=1)
 endif()
 if(LIBPLATFORM_BUILD_SHARED)
-  target_compile_definitions(libplatform-objects PRIVATE BUILDING_LIBPLATFORM_DLL=1)
+  target_compile_definitions(libplatform-objects PRIVATE PLATFORM_BUILDING_DLL)
 else()
-  target_compile_definitions(libplatform-objects PRIVATE BUILDING_STATIC_LIB=1)
+  target_compile_definitions(libplatform-objects PRIVATE PLATFORM_STATIC)
+  target_compile_definitions(libplatform INTERFACE PLATFORM_STATIC)
 endif()
 target_sources(libplatform-objects PRIVATE
   lib/symbols.c
@@ -301,7 +304,11 @@ if(WIN32)
   target_compile_definitions(libplatform-objects PRIVATE _WINSOCKAPI_)
   target_compile_options(libplatform-objects PRIVATE -Wno-deprecated-declarations)
 endif()
-set_target_properties(libplatform PROPERTIES OUTPUT_NAME platform WINDOWS_EXPORT_ALL_SYMBOLS TRUE)
+set_target_properties(libplatform PROPERTIES OUTPUT_NAME platform)
+cmake_utils_set_explicit_api(libplatform)
+if(BUILD_SHARED_LIBS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_options(libplatform PRIVATE "LINKER:--exclude-libs,ALL")
+endif()
 if(APPLE AND PLATFORM_IOS)
   target_link_libraries(libplatform PUBLIC
     "-framework Foundation"

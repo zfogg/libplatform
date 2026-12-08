@@ -1,4 +1,6 @@
 #pragma once
+#include <libplatform/api.h>
+
 
 /**
  * @file platform/errno.h
@@ -21,6 +23,6 @@
  * Windows: Clears WSA errors via WSASetLastError(0).
  * POSIX: Clears system errno.
  */
-void platform_clear_error_state(void);
+PLATFORM_API void platform_clear_error_state(void);
 
 /** @} */
