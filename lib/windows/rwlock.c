@@ -20,6 +20,16 @@ int rwlock_init_impl(rwlock_t *lock) {
 }
 
 int rwlock_init(rwlock_t *lock, const char *name) {
+#ifndef NDEBUG
+  atomic_init(&lock->last_rdlock_time_ns, 0);
+  atomic_init(&lock->last_wrlock_time_ns, 0);
+  atomic_init(&lock->last_unlock_time_ns, 0);
+  atomic_init(&lock->write_held_by_key, 0);
+  atomic_init(&lock->read_lock_count, 0);
+  atomic_init(&lock->rdlock_count, 0);
+  atomic_init(&lock->wrlock_count, 0);
+  atomic_init(&lock->unlock_count, 0);
+#endif
   InitializeSRWLock(&lock->impl);
   lock->name = name;
   return 0;
@@ -48,6 +58,7 @@ int rwlock_destroy(rwlock_t *lock) {
  */
 int rwlock_rdlock_impl(rwlock_t *lock) {
   AcquireSRWLockShared(&lock->impl);
+  rwlock_on_rdlock(lock);
   return 0;
 }
 
@@ -55,8 +66,8 @@ int rwlock_tryrdlock(rwlock_t *lock, bool *acquired) {
   if (!lock || !acquired)
     return -1;
   *acquired = TryAcquireSRWLockShared(&lock->impl) != 0;
-  if (!*acquired)
-    return 0;
+  if (*acquired)
+    rwlock_on_rdlock(lock);
   return 0;
 }
 
@@ -67,6 +78,7 @@ int rwlock_tryrdlock(rwlock_t *lock, bool *acquired) {
  */
 int rwlock_wrlock_impl(rwlock_t *lock) {
   AcquireSRWLockExclusive(&lock->impl);
+  rwlock_on_wrlock(lock);
   return 0;
 }
 
@@ -76,6 +88,7 @@ int rwlock_wrlock_impl(rwlock_t *lock) {
  * @return 0 on success, error code on failure
  */
 int rwlock_rdunlock_impl(rwlock_t *lock) {
+  rwlock_on_unlock(lock);
   ReleaseSRWLockShared(&lock->impl);
   return 0;
 }
@@ -86,6 +99,7 @@ int rwlock_rdunlock_impl(rwlock_t *lock) {
  * @return 0 on success, error code on failure
  */
 int rwlock_wrunlock_impl(rwlock_t *lock) {
+  rwlock_on_unlock(lock);
   ReleaseSRWLockExclusive(&lock->impl);
   return 0;
 }
