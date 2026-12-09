@@ -19,6 +19,7 @@ jobs:
       publish: false
 
   publish:
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-24.04
     permissions: { contents: write }
