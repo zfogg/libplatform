@@ -10,6 +10,8 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: write
     uses: zfogg/cxx-github-release-action/.github/workflows/release.yml@c14d0d8229d8a420bb4d1cc24ecb935c75245f24
     with:
       build_script: scripts/release-ci.sh
