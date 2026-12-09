@@ -47,9 +47,6 @@ typedef int asciichat_error_t;
 #ifndef time_ns_to_us
 #define time_ns_to_us(ns) ((uint64_t)(ns) / 1000ULL)
 #endif
-#ifndef platform_cleanup_binary_path_cache
-#define platform_cleanup_binary_path_cache() ((void)0)
-#endif
 #ifndef socket_init
 #define socket_init() 0
 #endif
