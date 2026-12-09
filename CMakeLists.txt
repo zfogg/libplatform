@@ -113,6 +113,7 @@ target_sources(libplatform-objects PRIVATE
   lib/util/path.c
   lib/util/string.c
   lib/util/format.c
+  lib/util/size.c
   lib/util/ip.c
 )
 if(PROJECT_IS_TOP_LEVEL)

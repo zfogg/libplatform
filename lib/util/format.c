@@ -5,6 +5,7 @@
  */
 
 #include "util/format.h"
+#include <libplatform/size.h>
 #include <stdio.h>
 #include <inttypes.h>
 
