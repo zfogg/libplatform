@@ -131,7 +131,7 @@ typedef struct alloc_site {
 #define MEM_SITE_CACHE_MAX_ALLOCS_PER_KEY 256
 
 // Non-static for shared library compatibility (still thread-local)
-__thread bool g_in_debug_memory = false;
+_Thread_local bool g_in_debug_memory = false;
 
 // Allocation site cache (protected by g_mem.mutex)
 static alloc_site_t *g_site_cache = NULL;

@@ -7,11 +7,9 @@ if(TARGET libplatform OR TARGET libplatform-objects OR TARGET libplatform::libpl
   return()
 endif()
 
-# libplatform is tested with LLVM/Clang.  Keep the compiler selectable by a
-# toolchain or an explicit -D override, but make Clang the default for a
-# normal standalone configure.
-if(NOT DEFINED CMAKE_C_COMPILER)
-  set(CMAKE_C_COMPILER clang CACHE FILEPATH "C compiler")
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/build_system/Multiple.cmake")
+  cmake_utils_select_build_system()
 endif()
 
 project(libplatform VERSION 0.1.0 LANGUAGES C)
@@ -307,7 +305,14 @@ if(LIBPLATFORM_BUILD_SHARED AND (
 endif()
 if(WIN32)
   target_compile_definitions(libplatform-objects PRIVATE _WINSOCKAPI_)
-  target_compile_options(libplatform-objects PRIVATE -Wno-deprecated-declarations)
+  if(MSVC)
+    # MSVC gates the C11 atomic types used by public headers behind this flag.
+    target_compile_options(libplatform-objects PRIVATE /experimental:c11atomics)
+    target_compile_options(libplatform INTERFACE "$<$<COMPILE_LANGUAGE:C>:/experimental:c11atomics>")
+    target_compile_definitions(libplatform-objects PRIVATE _CRT_SECURE_NO_WARNINGS)
+  else()
+    target_compile_options(libplatform-objects PRIVATE -Wno-deprecated-declarations)
+  endif()
 endif()
 set_target_properties(libplatform PROPERTIES OUTPUT_NAME platform)
 cmake_utils_set_explicit_api(libplatform)
