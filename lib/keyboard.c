@@ -46,7 +46,9 @@ keyboard_key_t keyboard_text_decode(keyboard_text_decoder_t *s, int input) {
   s->length = 0;
   if (input < 0x80 || input > 255)
     return (keyboard_key_t)input;
-  s->expected = (unsigned)utf8proc_utf8class[input];
+  s->expected = input >= 0xc2 && input <= 0xdf ? 2 :
+                input >= 0xe0 && input <= 0xef ? 3 :
+                input >= 0xf0 && input <= 0xf4 ? 4 : 0;
   if (s->expected > 1) {
     s->bytes[0] = (uint8_t)input;
     s->length = 1;
