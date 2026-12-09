@@ -173,6 +173,8 @@ PLATFORM_API void rwlock_on_unlock(rwlock_t *rwlock);
  * @ingroup platform
  */
 #ifndef NDEBUG
+/** Format diagnostic state into a caller-owned buffer. */
+PLATFORM_API int rwlock_format_state(const rwlock_t *value, char *buffer, size_t size);
 PLATFORM_API void rwlock_log_state(const rwlock_t *rwlock, const char *file, int line, const char *func);
 #define LOG_RWLOCK_STATE(rwlock) rwlock_log_state(rwlock, __FILE__, __LINE__, __func__)
 #else

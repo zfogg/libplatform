@@ -20,6 +20,7 @@
  */
 
 #include <libplatform/debug/mutex.h>
+#include <libplatform/debug/sync.h>
 #include <libplatform/atomic.h>
 #include <libplatform/debug/named.h>
 

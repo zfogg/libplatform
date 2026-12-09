@@ -182,6 +182,8 @@ PLATFORM_API void mutex_on_trylock(mutex_t *mutex, bool success);
  * @ingroup platform
  */
 #ifndef NDEBUG
+/** Format diagnostic state into a caller-owned buffer. */
+PLATFORM_API int mutex_format_state(const mutex_t *value, char *buffer, size_t size);
 PLATFORM_API void mutex_log_state(const mutex_t *mutex, const char *file, int line, const char *func);
 #define LOG_MUTEX_STATE(mutex) mutex_log_state(mutex, __FILE__, __LINE__, __func__)
 #else

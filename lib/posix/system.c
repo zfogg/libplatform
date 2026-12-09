@@ -13,6 +13,7 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
+#include "terminal.h"
 #include <libplatform/debug/named.h>
 #include <libplatform/backtrace.h>
 #include <libplatform/debug/backtrace.h>

@@ -257,6 +257,8 @@ PLATFORM_API void cond_on_broadcast(cond_t *cond);
  * @ingroup platform
  */
 #ifndef NDEBUG
+/** Format diagnostic state into a caller-owned buffer. */
+PLATFORM_API int cond_format_state(const cond_t *value, char *buffer, size_t size);
 PLATFORM_API void cond_log_state(const cond_t *cond, const char *file, int line, const char *func);
 #define LOG_COND_STATE(cond) cond_log_state(cond, __FILE__, __LINE__, __func__)
 #else
