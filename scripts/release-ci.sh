@@ -27,8 +27,9 @@ if [ "$os" = linux ] && [ "$arch" = arm64 ]; then
       cp RELEASE.md package/README.md
       cp -R stage-static/* package/static/
       cp -R stage-shared/* package/shared/
-      zip -r "libplatform-$os-$arch.zip" package
+      zip -r "libplatform-linux-arm64.zip" package
     '
+  mv "libplatform-linux-arm64.zip" "$output/"
   exit 0
 fi
 for linkage in static shared; do
