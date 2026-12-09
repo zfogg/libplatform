@@ -83,7 +83,7 @@
  *
  * @ingroup util
  */
-void format_bytes_pretty(size_t bytes, char *out, size_t out_capacity);
+#include <libplatform/size.h>
 
 /** @} */
 
