@@ -18,7 +18,7 @@ if [ "$os" = linux ] && [ "$arch" = arm64 ]; then
       DEBIAN_FRONTEND=noninteractive apt-get install -y cmake ninja-build gcc musl-tools zip
       for linkage in static shared; do
         shared=OFF; [ "$linkage" = shared ] && shared=ON
-        cmake -S . -B "build-$linkage" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=$shared -DLIBPLATFORM_BUILD_TESTS=ON -DCMAKE_C_COMPILER=musl-gcc -DCMAKE_C_FLAGS=-mno-outline-atomics
+        cmake -S . -B "build-$linkage" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=$shared -DBUILD_TESTS=ON -DCMAKE_C_COMPILER=musl-gcc -DCMAKE_C_FLAGS=-mno-outline-atomics
         cmake --build "build-$linkage"
         ctest --test-dir "build-$linkage" --output-on-failure
         cmake --install "build-$linkage" --prefix "stage-$linkage"
@@ -37,12 +37,12 @@ for linkage in static shared; do
   compiler=""
   if [ "$os" = linux ] && [ "$linkage" = static ] && [ "$arch" = x86_64 ]; then compiler='-DCMAKE_C_COMPILER=musl-gcc'; fi
   if [ "$os" = windows ] && [ "$arch" = arm64 ]; then
-    cmake -S . -B "build-$linkage" -G "Visual Studio 18 2026" -A ARM64 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=$shared -DLIBPLATFORM_BUILD_TESTS=OFF
+    cmake -S . -B "build-$linkage" -G "Visual Studio 18 2026" -A ARM64 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=$shared -DBUILD_TESTS=OFF
     cmake --build "build-$linkage" --config Release
     # The hosted x64 runner cannot execute the ARM64 test binary.
     cmake --install "build-$linkage" --config Release --prefix "stage-$linkage"
   else
-    cmake -S . -B "build-$linkage" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=$shared -DLIBPLATFORM_BUILD_TESTS=ON $compiler
+    cmake -S . -B "build-$linkage" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=$shared -DBUILD_TESTS=ON $compiler
     cmake --build "build-$linkage"
     ctest --test-dir "build-$linkage" --output-on-failure
     cmake --install "build-$linkage" --prefix "stage-$linkage"

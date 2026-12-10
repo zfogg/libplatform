@@ -5,9 +5,9 @@
  */
 
 #include <libplatform/thread.h>
+#include <libplatform/cond.h>
 #include <libplatform/mutex.h>
 #include <libplatform/rwlock.h>
-#include <ascii-chat/asciichat_errno.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <errno.h>
@@ -80,14 +80,10 @@ int rwlock_rdlock_impl(rwlock_t *rwlock) {
 
 int rwlock_tryrdlock(rwlock_t *rwlock, bool *acquired) {
   if (!rwlock || !acquired)
-    return SET_ERRNO(ERROR_INVALID_PARAM, "Cannot try a null rwlock");
+    return -1;
   int err = pthread_rwlock_tryrdlock((pthread_rwlock_t *)rwlock);
   *acquired = err == 0;
-  if (err == EBUSY || err == EAGAIN)
-    return ASCIICHAT_OK;
-  if (err != 0)
-    return SET_ERRNO(ERROR_THREAD, "Cannot try shared rwlock: error %d", err);
-  return ASCIICHAT_OK;
+  return err == 0 || err == EBUSY || err == EAGAIN ? 0 : -1;
 }
 
 int rwlock_wrlock_impl(rwlock_t *rwlock) {

@@ -71,3 +71,27 @@ bool lifecycle_is_dead(const lifecycle_t *lc) {
     return false;
   return atomic_load(&lc->state) == LIFECYCLE_DEAD;
 }
+
+bool lifecycle_reset(lifecycle_t *lc) {
+  if (!lc) {
+    return false;
+  }
+  uint_fast64_t expected = LIFECYCLE_INITIALIZED;
+  return atomic_compare_exchange_strong(&lc->state, &expected, LIFECYCLE_UNINITIALIZED);
+}
+
+bool lifecycle_destroy_once(lifecycle_t *lc) {
+  if (!lc) {
+    return false;
+  }
+  uint_fast64_t expected = LIFECYCLE_INITIALIZED;
+  return atomic_compare_exchange_strong(&lc->state, &expected, LIFECYCLE_DESTROYING);
+}
+
+void lifecycle_destroy_commit(lifecycle_t *lc) {
+  if (!lc) {
+    return;
+  }
+  uint_fast64_t expected = LIFECYCLE_DESTROYING;
+  atomic_compare_exchange_strong(&lc->state, &expected, LIFECYCLE_UNINITIALIZED);
+}

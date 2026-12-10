@@ -15,6 +15,7 @@
 #include <libplatform/system.h>
 #include <windows.h>
 #include <shlobj.h>
+#include <sddl.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,6 +26,75 @@
 #include <direct.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <limits.h>
+
+static bool wide_path(const char *path, wchar_t wide[PLATFORM_MAX_PATH_LENGTH]) {
+  return path && *path &&
+         MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, PLATFORM_MAX_PATH_LENGTH) != 0;
+}
+
+int platform_mkdir_private(const char *path) {
+  wchar_t wide[PLATFORM_MAX_PATH_LENGTH];
+  PSECURITY_DESCRIPTOR descriptor = NULL;
+  if (!wide_path(path, wide) ||
+      !ConvertStringSecurityDescriptorToSecurityDescriptorW(
+          L"D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)", SDDL_REVISION_1, &descriptor, NULL))
+    return -1;
+  SECURITY_ATTRIBUTES attributes = {sizeof(attributes), descriptor, FALSE};
+  const BOOL created = CreateDirectoryW(wide, &attributes);
+  LocalFree(descriptor);
+  return created ? 0 : -1;
+}
+
+int platform_replace_file(const char *source, const char *destination) {
+  wchar_t from[PLATFORM_MAX_PATH_LENGTH], to[PLATFORM_MAX_PATH_LENGTH];
+  if (!wide_path(source, from) || !wide_path(destination, to))
+    return -1;
+  return MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : -1;
+}
+
+int platform_resolve_file_parent(const char *path, char *resolved, size_t capacity) {
+  wchar_t input[PLATFORM_MAX_PATH_LENGTH], output[PLATFORM_MAX_PATH_LENGTH], *name;
+  if (!resolved || !capacity || capacity > INT_MAX || !wide_path(path, input))
+    return -1;
+  const DWORD length = GetFullPathNameW(input, PLATFORM_MAX_PATH_LENGTH, output, &name);
+  if (!length || length >= PLATFORM_MAX_PATH_LENGTH || !name || !*name)
+    return -1;
+  return WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, output, -1, resolved,
+                             (int)capacity, NULL, NULL) ? 0 : -1;
+}
+
+bool platform_is_regular_file_nofollow(const char *path) {
+  wchar_t wide[PLATFORM_MAX_PATH_LENGTH];
+  if (!wide_path(path, wide))
+    return false;
+  const DWORD attrs = GetFileAttributesW(wide);
+  return attrs != INVALID_FILE_ATTRIBUTES &&
+         !(attrs & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DEVICE));
+}
+
+int platform_sync_directory(const char *path) {
+  return path && *path ? 0 : -1;
+}
+
+int platform_sync_parent_directory(const char *path) {
+  return platform_sync_directory(path);
+}
+
+FILE *platform_fopen_private_read(const char *path) {
+  wchar_t wide[PLATFORM_MAX_PATH_LENGTH];
+  if (!wide_path(path, wide))
+    return NULL;
+  FILE *stream = _wfsopen(wide, L"rb", _SH_DENYNO);
+  if (!stream)
+    return NULL;
+  struct _stat64 info;
+  if (_fstat64(_fileno(stream), &info) != 0 || (info.st_mode & _S_IFMT) != _S_IFREG) {
+    fclose(stream);
+    return NULL;
+  }
+  return stream;
+}
 
 // ============================================================================
 // Basic File Checks
@@ -429,10 +499,11 @@ int platform_find_config_file(const char *filename, config_file_list_t *list_out
   const platform_application_config_t *app_config = platform_application_config();
   const char *config_directory = app_config->config_directory;
 
-  // Priority 0: %APPDATA%\<config-directory> (user config)
-  char *config_dir = platform_get_config_dir();
-  if (config_dir) {
-    int ret = snprintf(full_path, sizeof(full_path), "%s%s", config_dir, filename);
+  // Priority 0: %APPDATA%\<configured application directory> (user config).
+  // Config discovery must honor the application identity registered by the app.
+  char appdata[MAX_PATH];
+  if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_APPDATA, NULL, 0, appdata))) {
+    int ret = snprintf(full_path, sizeof(full_path), "%s\\%s\\%s", appdata, config_directory, filename);
     if (ret >= 0 && (size_t)ret < sizeof(full_path)) {
       if (platform_is_regular_file(full_path)) {
         config_file_result_t *result = &list_out->files[list_out->count];
@@ -446,8 +517,6 @@ int platform_find_config_file(const char *filename, config_file_list_t *list_out
       }
     }
   }
-
-  free(config_dir);
 
   // Priority 1: %LOCALAPPDATA%\<config-directory>
   char localappdata[MAX_PATH];

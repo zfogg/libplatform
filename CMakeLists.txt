@@ -7,22 +7,46 @@ if(TARGET libplatform OR TARGET libplatform-objects OR TARGET libplatform::libpl
   return()
 endif()
 
-project(libplatform VERSION 0.4.0 LANGUAGES C)
-include(${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake)
-include(${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake)
-cmake_utils_configure_cache_launcher()
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/build_system/Multiple.cmake")
+  cmake_utils_select_build_system()
+endif()
 
-option(LIBPLATFORM_BUILD_TESTS "Build libplatform tests" ON)
-option(BUILD_TESTS "Build tests" ${LIBPLATFORM_BUILD_TESTS})
+project(libplatform VERSION 0.4.0 LANGUAGES C)
+
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake")
+  include("${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CacheLauncher.cmake")
+  cmake_utils_configure_cache_launcher()
+endif()
+
+option(BUILD_TESTS "Build tests" OFF)
+option(LIBPLATFORM_BUILD_SHARED "Build libplatform as a shared library" ${BUILD_SHARED_LIBS})
+option(LIBPLATFORM_WASM_APPLICATION_ADAPTERS
+  "The embedding application supplies the WASM system, terminal and application adapters" OFF)
+# LIBPLATFORM_PRIVATE_LINK_LIBRARIES supplies private dependencies from an embedder.
 set(LIBPLATFORM_UTF8PROC_TARGET "" CACHE STRING
   "Existing CMake target providing utf8proc; consumers should pass their shared target")
 set(LIBPLATFORM_UTF8PROC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/utf8proc" CACHE PATH
   "utf8proc source directory used when LIBPLATFORM_UTF8PROC_TARGET is not supplied")
+include("${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/CxxApi.cmake")
+if(NOT CMAKE_BUILD_TYPE)
+  set(_libplatform_unset_build_type TRUE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+include("${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/DependencyCache.cmake")
+if(_libplatform_unset_build_type)
+  unset(CMAKE_BUILD_TYPE)
+  unset(_libplatform_unset_build_type)
+endif()
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN AND NOT CMAKE_C_COMPILER MATCHES "musl"
-   AND NOT CMAKE_C_COMPILER_TARGET MATCHES "musl")
+if(CMAKE_C_COMPILER MATCHES "musl" OR CMAKE_C_COMPILER_TARGET MATCHES "musl")
+  set(USE_MUSL ON)
+endif()
+
+if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN AND NOT USE_MUSL)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(LIBPLATFORM_FONTCONFIG REQUIRED IMPORTED_TARGET fontconfig)
 endif()
@@ -42,11 +66,11 @@ if(NOT LIBPLATFORM_UTF8PROC_TARGET)
       set(LIBPLATFORM_UTF8PROC_TARGET utf8proc)
     endif()
   elseif(EXISTS "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}/utf8proc.c")
-    add_library(libplatform-utf8proc STATIC
+    add_library(utf8proc STATIC
       "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}/utf8proc.c")
-    target_include_directories(libplatform-utf8proc PRIVATE "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}")
-    target_compile_definitions(libplatform-utf8proc PRIVATE UTF8PROC_STATIC=1)
-    set(LIBPLATFORM_UTF8PROC_TARGET libplatform-utf8proc)
+    target_include_directories(utf8proc PRIVATE "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}")
+    target_compile_definitions(utf8proc PRIVATE UTF8PROC_STATIC=1)
+    set(LIBPLATFORM_UTF8PROC_TARGET utf8proc)
   endif()
 endif()
 if(NOT LIBPLATFORM_UTF8PROC_TARGET OR NOT TARGET "${LIBPLATFORM_UTF8PROC_TARGET}")
@@ -57,27 +81,25 @@ endif()
 
 add_library(libplatform-objects OBJECT)
 cmake_utils_set_explicit_api(libplatform-objects)
-if(WIN32)
-  target_compile_definitions(libplatform-objects PRIVATE WIN32_LEAN_AND_MEAN)
-endif()
 set_target_properties(libplatform-objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
-if(MSVC)
-  target_compile_options(libplatform-objects PRIVATE /experimental:c11atomics)
-endif()
-if(BUILD_SHARED_LIBS)
+if(LIBPLATFORM_BUILD_SHARED)
   add_library(libplatform SHARED $<TARGET_OBJECTS:libplatform-objects>)
 else()
   add_library(libplatform STATIC $<TARGET_OBJECTS:libplatform-objects>)
 endif()
 add_library(libplatform::libplatform ALIAS libplatform)
-if(TARGET PkgConfig::LIBPLATFORM_FONTCONFIG)
+if(TARGET PkgConfig::LIBPLATFORM_FONTCONFIG AND NOT USE_MUSL)
   target_link_libraries(libplatform PUBLIC PkgConfig::LIBPLATFORM_FONTCONFIG)
 endif()
 target_compile_definitions(libplatform-objects PRIVATE LIBPLATFORM_STANDALONE=1)
-if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
-  target_compile_definitions(libplatform-objects PRIVATE _GNU_SOURCE)
+# Embedders configure tracking alongside their own allocator calls.
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR AND NOT EMSCRIPTEN)
+  target_compile_definitions(libplatform-objects PRIVATE "$<$<CONFIG:Debug>:DEBUG_MEMORY>")
 endif()
-if(BUILD_SHARED_LIBS)
+if(USE_MUSL)
+  target_compile_definitions(libplatform-objects PRIVATE USE_MUSL=1)
+endif()
+if(LIBPLATFORM_BUILD_SHARED)
   target_compile_definitions(libplatform-objects PRIVATE PLATFORM_BUILDING_DLL)
 else()
   target_compile_definitions(libplatform-objects PRIVATE PLATFORM_STATIC)
@@ -85,17 +107,13 @@ else()
 endif()
 target_sources(libplatform-objects PRIVATE
   lib/symbols.c
-  # Shared rwlock diagnostics are called by each platform-specific lock
-  # implementation. Keep the hooks in the platform library so shared builds
-  # do not leave unresolved debug symbols at link time.
-  lib/rwlock.c
   lib/filesystem_common.c
   lib/application.c
   lib/app_callbacks.c
   lib/lifecycle.c
   lib/mutex.c
-  lib/cond.c
   lib/rwlock.c
+  lib/cond.c
   lib/system_common.c
   lib/keyboard.c
   lib/terminal.c
@@ -115,6 +133,7 @@ target_sources(libplatform-objects PRIVATE
   lib/util/string.c
   lib/util/format.c
   lib/util/size.c
+  lib/util/size.c
   lib/util/ip.c
 )
 if(PROJECT_IS_TOP_LEVEL)
@@ -129,6 +148,8 @@ target_sources(libplatform-objects PRIVATE
   lib/debug/mutex.c
 )
 if(WIN32)
+  target_link_libraries(libplatform PUBLIC ws2_32)
+  target_link_libraries(libplatform PRIVATE crypt32 advapi32)
   target_sources(libplatform-objects PRIVATE
     lib/keyboard.c
     lib/windows/thread.c
@@ -162,7 +183,6 @@ elseif(APPLE)
   target_sources(libplatform-objects PRIVATE
     lib/posix/thread.c
     lib/posix/string.c
-    lib/posix/system.c
     lib/posix/filesystem.c
     lib/posix/clipboard.c
     lib/posix/keepawake.c
@@ -176,21 +196,28 @@ elseif(APPLE)
     lib/posix/errno.c
     lib/posix/memory.c
     lib/posix/mmap.c
+    lib/posix/backtrace.c
+    lib/posix/frame_flush.c
     lib/posix/pipe.c
     lib/posix/keyboard.c
     lib/posix/question.c
-    lib/posix/backtrace.c
-    lib/posix/frame_flush.c
     lib/posix/wakeup.c
     lib/macos/system.c
     lib/macos/font.c
+    lib/macos/process.c
   )
+  target_sources(libplatform-objects PRIVATE lib/posix/system.c)
+  if(PLATFORM_IOS)
+    target_sources(libplatform-objects PRIVATE lib/ios/system.m)
+  endif()
 elseif(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
   target_sources(libplatform-objects PRIVATE
     lib/keyboard.c
     lib/posix/thread.c
     lib/posix/string.c
     lib/posix/filesystem.c
+    lib/posix/clipboard.c
+    lib/posix/keepawake.c
     lib/posix/terminal.c
     lib/posix/agent.c
     lib/posix/socket.c
@@ -201,17 +228,17 @@ elseif(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
     lib/posix/errno.c
     lib/posix/memory.c
     lib/posix/mmap.c
-    lib/posix/system.c
+    lib/posix/backtrace.c
+    lib/posix/frame_flush.c
     lib/posix/pipe.c
     lib/posix/keyboard.c
     lib/posix/question.c
-    lib/posix/backtrace.c
-    lib/posix/frame_flush.c
     lib/posix/wakeup.c
+    lib/posix/system.c
     lib/linux/system.c
     lib/linux/systemd.c
     lib/linux/font.c
-    lib/linux/clipboard.c
+    lib/linux/process.c
   )
 elseif(EMSCRIPTEN)
   # The browser replacements below intentionally supersede generic helpers
@@ -226,10 +253,7 @@ elseif(EMSCRIPTEN)
     lib/system_common.c
     lib/terminal.c
     lib/backtrace.c
-    lib/wasm/stubs/audio.c
-    lib/wasm/stubs/backtrace.c
-    lib/wasm/stubs/comprehensive.c
-    lib/wasm/stubs/misc.c)
+    lib/wasm/stubs/backtrace.c)
     list(REMOVE_ITEM _libplatform_common_sources
       ${_wasm_replaced_source}
       ${CMAKE_CURRENT_SOURCE_DIR}/${_wasm_replaced_source})
@@ -238,49 +262,89 @@ elseif(EMSCRIPTEN)
   unset(_libplatform_common_sources)
   unset(_wasm_replaced_source)
   target_sources(libplatform-objects PRIVATE
-    lib/symbols.c
-    lib/wasm/backtrace.c
-    lib/wasm/filesystem.c
-    lib/wasm/init.c
     lib/wasm/lifecycle.c
-    lib/wasm/string.c
-    lib/wasm/system.c
-    lib/wasm/terminal.c
     lib/wasm/thread.c
     lib/wasm/time.c
-    lib/wasm/stubs/actions.c
-    lib/wasm/stubs/crypto.c
-    lib/wasm/stubs/log.c
-    lib/wasm/stubs/manpage.c
-    lib/wasm/stubs/mode_defaults.c
-    lib/wasm/stubs/network.c
-    lib/wasm/stubs/stats.c
-    lib/wasm/stubs/util.c
-    lib/wasm/stubs/video.c
-    lib/wasm/stubs/ffmpeg_decoder.c
+    lib/wasm/stubs/initializers.c
   )
+  if(NOT LIBPLATFORM_WASM_APPLICATION_ADAPTERS)
+    target_sources(libplatform-objects PRIVATE
+      lib/wasm/backtrace.c
+      lib/wasm/filesystem.c
+      lib/wasm/init.c
+      lib/wasm/string.c
+      lib/wasm/system.c
+      lib/wasm/terminal.c
+      lib/wasm/stubs/network.c
+      lib/wasm/stubs/util.c
+    )
+  endif()
 endif()
+
 target_include_directories(libplatform-objects PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_include_directories(libplatform-objects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/lib)
 target_include_directories(libplatform-objects PRIVATE ${LIBPLATFORM_UTF8PROC_SOURCE_DIR})
+if(DEFINED KERNEL_HEADERS_DIR AND EXISTS "${KERNEL_HEADERS_DIR}")
+  target_include_directories(libplatform-objects PRIVATE "${KERNEL_HEADERS_DIR}")
+endif()
+if(LIBEXECINFO_INCLUDE_DIRS)
+  target_include_directories(libplatform-objects PRIVATE ${LIBEXECINFO_INCLUDE_DIRS})
+endif()
 target_include_directories(libplatform PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_link_libraries(libplatform-objects PRIVATE "${LIBPLATFORM_UTF8PROC_TARGET}")
 target_link_libraries(libplatform PRIVATE "${LIBPLATFORM_UTF8PROC_TARGET}")
+if(LIBPLATFORM_PRIVATE_LINK_LIBRARIES)
+  target_link_libraries(libplatform-objects PRIVATE ${LIBPLATFORM_PRIVATE_LINK_LIBRARIES})
+  target_link_libraries(libplatform PRIVATE ${LIBPLATFORM_PRIVATE_LINK_LIBRARIES})
+endif()
 target_compile_features(libplatform-objects PUBLIC c_std_11)
 target_compile_features(libplatform PUBLIC c_std_11)
 target_compile_definitions(libplatform-objects PRIVATE UTF8PROC_STATIC=1)
-if(CMAKE_C_COMPILER MATCHES "musl" OR CMAKE_C_COMPILER_TARGET MATCHES "musl")
-  target_compile_definitions(libplatform-objects PRIVATE USE_MUSL=1)
+if(NOT LIBPLATFORM_BUILD_SHARED)
+  target_compile_definitions(libplatform-objects PRIVATE UTF8PROC_STATIC=1)
+endif()
+if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
+  target_compile_definitions(libplatform-objects PRIVATE _GNU_SOURCE)
+endif()
+if(LIBPLATFORM_BUILD_SHARED AND (
+    CMAKE_C_FLAGS MATCHES "(^| )(--coverage|-fprofile-arcs|-ftest-coverage|-fprofile-instr-generate)( |$)"
+    OR CMAKE_CXX_FLAGS MATCHES "(^| )(--coverage|-fprofile-arcs|-ftest-coverage|-fprofile-instr-generate)( |$)"
+    OR CMAKE_SHARED_LINKER_FLAGS MATCHES "(^| )(--coverage|-fprofile-arcs|-ftest-coverage|-fprofile-instr-generate)( |$)"
+    OR CMAKE_EXE_LINKER_FLAGS MATCHES "(^| )(--coverage|-fprofile-arcs|-ftest-coverage|-fprofile-instr-generate)( |$)"))
+  target_compile_options(libplatform-objects PRIVATE
+          -fno-profile-instr-generate
+    -fno-profile-arcs
+    -fno-test-coverage)
+  target_link_options(libplatform PRIVATE
+          -fno-profile-instr-generate
+    -fno-profile-arcs
+    -fno-test-coverage)
+endif()
+if(WIN32)
+  target_compile_definitions(libplatform-objects PRIVATE _WINSOCKAPI_)
+  if(MSVC)
+    # MSVC gates the C11 atomic types used by public headers behind this flag.
+    target_compile_options(libplatform-objects PRIVATE /experimental:c11atomics)
+    target_compile_options(libplatform INTERFACE "$<$<COMPILE_LANGUAGE:C>:/experimental:c11atomics>")
+    target_compile_definitions(libplatform-objects PRIVATE _CRT_SECURE_NO_WARNINGS)
+  else()
+    target_compile_options(libplatform-objects PRIVATE -Wno-deprecated-declarations)
+  endif()
 endif()
 set_target_properties(libplatform PROPERTIES OUTPUT_NAME platform)
 cmake_utils_set_explicit_api(libplatform)
 if(BUILD_SHARED_LIBS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_link_options(libplatform PRIVATE "LINKER:--exclude-libs,ALL")
 endif()
+if(APPLE AND PLATFORM_IOS)
+  target_link_libraries(libplatform PUBLIC
+    "-framework Foundation"
+    "-framework Security")
+endif()
 if(WIN32)
-  target_link_libraries(libplatform PUBLIC dbghelp ws2_32)
+  target_link_libraries(libplatform PUBLIC dbghelp)
 elseif(NOT EMSCRIPTEN)
   target_link_libraries(libplatform PUBLIC ${CMAKE_DL_LIBS})
 endif()
@@ -290,8 +354,6 @@ if(PROJECT_IS_TOP_LEVEL)
   if(TARGET utf8proc)
     install(TARGETS utf8proc EXPORT libplatformTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}/utf8proc.h" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-  elseif(TARGET libplatform-utf8proc)
-    install(TARGETS libplatform-utf8proc EXPORT libplatformTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
   endif()
   install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
   install(EXPORT libplatformTargets NAMESPACE libplatform:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/libplatform)
@@ -314,14 +376,24 @@ if(PROJECT_IS_TOP_LEVEL)
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
 endif()
 
-if(BUILD_TESTS AND LIBPLATFORM_BUILD_TESTS)
+if(BUILD_TESTS AND PROJECT_IS_TOP_LEVEL)
   enable_language(CXX)
-  enable_testing()
-  include(${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/DependencyCache.cmake)
+  set(BUILD_TESTING ON)
+  include(CTest)
   dependency_cache_declare(catch2 GIT_REPOSITORY https://github.com/catchorg/Catch2.git GIT_TAG v3.12.0 GIT_SHALLOW TRUE EXCLUDE_FROM_ALL)
   dependency_cache_makeavailable(catch2)
-  add_executable(libplatform-test tests/test_backtrace.c tests/test_question_retry.cpp lib/question.c)
+  list(APPEND CMAKE_MODULE_PATH "${catch2_SOURCE_DIR}/extras")
+  include(Catch)
+  add_executable(libplatform-shared-exports-test tests/test_shared_exports.c)
+  target_link_libraries(libplatform-shared-exports-test PRIVATE libplatform)
+  add_test(NAME libplatform-shared-exports-test COMMAND libplatform-shared-exports-test)
+  add_executable(libplatform-test tests/test_backtrace.c tests/test_question_retry.cpp tests/test_symbols.cpp lib/question.c)
   target_compile_definitions(libplatform-test PRIVATE PLATFORM_STATIC)
   target_link_libraries(libplatform-test PRIVATE libplatform Catch2::Catch2WithMain)
-  add_test(NAME libplatform-test COMMAND libplatform-test)
+  catch_discover_tests(libplatform-test)
+  if(WIN32)
+    add_executable(libplatform-subprocess-test tests/test_subprocess.c)
+    target_link_libraries(libplatform-subprocess-test PRIVATE libplatform)
+    add_test(NAME libplatform-subprocess-test COMMAND libplatform-subprocess-test)
+  endif()
 endif()

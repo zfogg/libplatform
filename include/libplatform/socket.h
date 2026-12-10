@@ -3,6 +3,10 @@
 
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @file platform/socket.h
  * @brief Cross-platform socket interface for application
@@ -287,10 +291,6 @@ typedef unsigned long nfds_t;
 typedef int socket_t;
 /** @brief Invalid socket value (POSIX: -1) */
 #define INVALID_SOCKET_VALUE (-1)
-#endif
-
-#ifdef __cplusplus
-extern "C" {
 #endif
 
 // ============================================================================

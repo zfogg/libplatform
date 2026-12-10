@@ -41,9 +41,9 @@
 typedef struct {
   CONDITION_VARIABLE impl; ///< Underlying Windows condition variable
   const char *name;        ///< Human-readable name for named registry (all builds)
-  atomic_uint_fast64_t waiting_count;  ///< Number of threads currently waiting
+  LIBPLATFORM_ATOMIC(uint_fast64_t) waiting_count;  ///< Number of threads currently waiting
 #ifndef NDEBUG
-  _Atomic(uint64_t) last_signal_time_ns;    ///< Timestamp of last signal (nanoseconds)
+  LIBPLATFORM_ATOMIC(uint64_t) last_signal_time_ns;    ///< Timestamp of last signal (nanoseconds)
   _Atomic(uint64_t) last_broadcast_time_ns; ///< Timestamp of last broadcast (nanoseconds)
   _Atomic(uint64_t) last_wait_time_ns;      ///< Timestamp of last wait (nanoseconds)
   _Atomic(uintptr_t) last_waiting_key;      ///< Registry key of most recent waiter
@@ -257,6 +257,8 @@ PLATFORM_API void cond_on_broadcast(cond_t *cond);
  * @ingroup platform
  */
 #ifndef NDEBUG
+/** Format diagnostic state into a caller-owned buffer. */
+PLATFORM_API int cond_format_state(const cond_t *value, char *buffer, size_t size);
 PLATFORM_API void cond_log_state(const cond_t *cond, const char *file, int line, const char *func);
 #define LOG_COND_STATE(cond) cond_log_state(cond, __FILE__, __LINE__, __func__)
 #else

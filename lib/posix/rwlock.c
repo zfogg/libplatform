@@ -21,6 +21,16 @@ int rwlock_init_impl(rwlock_t *lock) {
 }
 
 int rwlock_init(rwlock_t *lock, const char *name) {
+#ifndef NDEBUG
+  atomic_init(&lock->last_rdlock_time_ns, 0);
+  atomic_init(&lock->last_wrlock_time_ns, 0);
+  atomic_init(&lock->last_unlock_time_ns, 0);
+  atomic_init(&lock->write_held_by_key, 0);
+  atomic_init(&lock->read_lock_count, 0);
+  atomic_init(&lock->rdlock_count, 0);
+  atomic_init(&lock->wrlock_count, 0);
+  atomic_init(&lock->unlock_count, 0);
+#endif
   int err = pthread_rwlock_init(&lock->impl, NULL);
   if (err == 0) {
 lock->name = name;

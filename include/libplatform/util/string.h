@@ -3,6 +3,7 @@
 
 #include <libplatform/api.h>
 #include <stddef.h>
+
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -29,6 +30,8 @@ PLATFORM_API size_t platform_strlcpy(char *dst, const char *src, size_t size);
 PLATFORM_API int platform_strncpy(char *dst, size_t dst_size, const char *src, size_t count);
 PLATFORM_API char *platform_strtok_r(char *str, const char *delim, char **saveptr);
 
+PLATFORM_API void escape_ascii(const char *str, const char *escape_char, char *out_buffer, size_t out_buffer_size);
+
 PLATFORM_API bool validate_shell_safe(const char *str, const char *allowed_chars);
 PLATFORM_API bool escape_path_for_shell(const char *path, char *out_buffer, size_t out_buffer_size);
 
@@ -49,7 +52,8 @@ PLATFORM_API void platform_color_set_truecolor_supported(bool supported);
 PLATFORM_API void platform_color_set_code(platform_color_t color, const char *ansi_code);
 PLATFORM_API const char *platform_colored_string(bool enabled, platform_color_t color, const char *text);
 
+#endif /* LIBPLATFORM_UTIL_STRING_H */
+
 #ifdef __cplusplus
 }
 #endif
-#endif /* LIBPLATFORM_UTIL_STRING_H */

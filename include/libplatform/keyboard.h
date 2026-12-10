@@ -27,6 +27,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef UTF8_MAX_BYTES
 #define UTF8_MAX_BYTES 4
 #endif
@@ -356,5 +360,12 @@ PLATFORM_API uint64_t keyboard_stream_terminal_reply_ns(void);
 PLATFORM_API bool keyboard_stream_query_background(int (*read_byte)(void), bool (*send_query)(void), uint8_t *r, uint8_t *g,
                                       uint8_t *b);
 
+/** Mark an asynchronously requested OSC 11 reply as pending. */
+PLATFORM_API void keyboard_stream_query_started(void);
+
 /** Most recently decoded OSC 11 reply, without reading or waiting for input. */
 PLATFORM_API bool keyboard_stream_background(uint8_t *r, uint8_t *g, uint8_t *b);
+
+#ifdef __cplusplus
+}
+#endif
