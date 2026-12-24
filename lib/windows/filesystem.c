@@ -567,6 +567,7 @@ void config_file_list_destroy(config_file_list_t *list) {
       free(list->files[i].path);
     }
     free(list->files);
+    list->files = NULL;
   }
 
   list->count = 0;

@@ -658,7 +658,6 @@ int platform_find_config_file(const char *filename, config_file_list_t *list_out
  */
 void config_file_list_destroy(config_file_list_t *list) {
   if (!list) {
-    -1;
     return;
   }
 
@@ -667,6 +666,7 @@ void config_file_list_destroy(config_file_list_t *list) {
       free(list->files[i].path);
     }
     free(list->files);
+    list->files = NULL;
   }
 
   list->count = 0;
