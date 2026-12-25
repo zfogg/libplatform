@@ -438,8 +438,23 @@ bool named_registry_has_type(const char *type, size_t length) {
   if (!type || !length)
     return false;
   named_metadata_cache_t *cache = metadata_snapshot();
-  if (!cache)
-    return false;
+  if (!cache) {
+    if (!lifecycle_is_initialized(&g_named_registry.lifecycle))
+      return false;
+    bool acquired = false;
+    if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) != 0 || !acquired)
+      return false;
+    bool found = false;
+    named_entry_t *entry = NULL, *tmp = NULL;
+    HASH_ITER(hh, g_named_registry.entries, entry, tmp) {
+      if (entry->type && strlen(entry->type) == length && memcmp(entry->type, type, length) == 0) {
+        found = true;
+        break;
+      }
+    }
+    rwlock_rdunlock(&g_named_registry.entries_lock);
+    return found;
+  }
   for (size_t i = 0; i < cache->count; ++i) {
     const named_metadata_entry_t *entry = &cache->entries[i];
     if (entry->valid && strlen(entry->metadata.type) == length && memcmp(entry->metadata.type, type, length) == 0)

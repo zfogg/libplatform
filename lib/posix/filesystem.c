@@ -562,9 +562,10 @@ int platform_find_config_file(const char *filename, config_file_list_t *list_out
 
   uint8_t priority = 0;
   char full_path[PLATFORM_MAX_PATH_LENGTH];
+  const char *config_directory = platform_application_config()->config_directory;
 
-  // Priority 0: XDG_CONFIG_HOME/application (highest priority, user config)
-  int ret = snprintf(full_path, sizeof(full_path), "%s/application/%s", xdg_config_home, filename);
+  // Priority 0: XDG_CONFIG_HOME/<config_directory> (highest priority, user config)
+  int ret = snprintf(full_path, sizeof(full_path), "%s/%s/%s", xdg_config_home, config_directory, filename);
   if (ret >= 0 && (size_t)ret < sizeof(full_path)) {
     if (platform_is_regular_file(full_path)) {
       config_file_result_t *result = &list_out->files[list_out->count];
@@ -578,9 +579,9 @@ int platform_find_config_file(const char *filename, config_file_list_t *list_out
     }
   }
 
-  // Priorities 1+: XDG_CONFIG_DIRS/application
+  // Priorities 1+: XDG_CONFIG_DIRS/<config_directory>
   for (size_t i = 0; i < xdg_config_dirs_count; i++) {
-    ret = snprintf(full_path, sizeof(full_path), "%s/application/%s", xdg_config_dirs[i], filename);
+    ret = snprintf(full_path, sizeof(full_path), "%s/%s/%s", xdg_config_dirs[i], config_directory, filename);
     if (ret >= 0 && (size_t)ret < sizeof(full_path)) {
       if (platform_is_regular_file(full_path)) {
         config_file_result_t *result = &list_out->files[list_out->count];
@@ -596,19 +597,19 @@ int platform_find_config_file(const char *filename, config_file_list_t *list_out
   }
 
   // Backward compatibility: Legacy paths
-  const char *legacy_dirs[] = {
+  const char *legacy_prefixes[] = {
 #ifdef __APPLE__
-      "/opt/homebrew/etc/application", // macOS Homebrew ARM
+      "/opt/homebrew/etc", // macOS Homebrew ARM
 #else
-      "/home/linuxbrew/.linuxbrew/etc/application", // Linux Homebrew (system-wide)
+      "/home/linuxbrew/.linuxbrew/etc", // Linux Homebrew (system-wide)
 #endif
-      "/usr/local/etc/application", // Unix/macOS local
-      "/etc/application",           // System-wide
+      "/usr/local/etc", // Unix/macOS local
+      "/etc",           // System-wide
   };
-  const size_t num_legacy = sizeof(legacy_dirs) / sizeof(legacy_dirs[0]);
+  const size_t num_legacy = sizeof(legacy_prefixes) / sizeof(legacy_prefixes[0]);
 
   for (size_t i = 0; i < num_legacy; i++) {
-    ret = snprintf(full_path, sizeof(full_path), "%s/%s", legacy_dirs[i], filename);
+    ret = snprintf(full_path, sizeof(full_path), "%s/%s/%s", legacy_prefixes[i], config_directory, filename);
     if (ret >= 0 && (size_t)ret < sizeof(full_path)) {
       if (platform_is_regular_file(full_path)) {
         config_file_result_t *result = &list_out->files[list_out->count];
@@ -624,10 +625,10 @@ int platform_find_config_file(const char *filename, config_file_list_t *list_out
   }
 
 #ifndef __APPLE__
-  // Linux: Check user Linuxbrew path (~/.linuxbrew/etc/application)
+  // Linux: Check user Linuxbrew path (~/.linuxbrew/etc/<config_directory>)
   const char *home = platform_getenv("HOME");
   if (home && home[0] != '\0') {
-    ret = snprintf(full_path, sizeof(full_path), "%s/.linuxbrew/etc/application/%s", home, filename);
+    ret = snprintf(full_path, sizeof(full_path), "%s/.linuxbrew/etc/%s/%s", home, config_directory, filename);
     if (ret >= 0 && (size_t)ret < sizeof(full_path)) {
       if (platform_is_regular_file(full_path)) {
         config_file_result_t *result = &list_out->files[list_out->count];
