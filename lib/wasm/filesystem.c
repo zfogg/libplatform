@@ -96,18 +96,3 @@ int platform_access(const char *pathname, int mode) {
   (void)mode;
   return -1; // Not accessible in WASM
 }
-
-char *platform_get_data_dir(void) {
-  return NULL; // No data directory in WASM
-}
-
-int platform_get_data_dir_candidates(const char *install_prefix, platform_directory_list_t *list_out) {
-  (void)install_prefix;
-  if (!list_out) {
-    errno = EINVAL;
-    return -1;
-  }
-  list_out->candidates = NULL;
-  list_out->count = 0;
-  return 0;
-}

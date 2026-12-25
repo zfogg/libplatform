@@ -682,63 +682,69 @@ const char *platform_get_home_dir(void) {
   return platform_getenv("HOME");
 }
 
-char *platform_get_config_dir(void) {
-  /* Unix: Use $XDG_CONFIG_HOME/application/ if set */
+#if !defined(__linux__) && !defined(__APPLE__)
+char *platform_get_config_dir(const char *app_name) {
+  const char *dir_name = (app_name && app_name[0] != '\0')
+                             ? app_name
+                             : platform_application_config()->config_directory;
+  /* Unix: Use $XDG_CONFIG_HOME/<dir>/ if set */
   const char *xdg_config_home = platform_getenv("XDG_CONFIG_HOME");
   if (xdg_config_home && xdg_config_home[0] != '\0') {
-    size_t len = strlen(xdg_config_home) + strlen("/application/") + 1;
+    size_t len = strlen(xdg_config_home) + 1 + strlen(dir_name) + 2;
     char *dir = malloc(len);
     if (!dir) {
       return NULL;
     }
-    snprintf(dir, len, "%s/application/", xdg_config_home);
+    snprintf(dir, len, "%s/%s/", xdg_config_home, dir_name);
     return dir;
   }
 
-  /* Fallback: ~/.config/application/ (XDG Base Directory standard) */
+  /* Fallback: ~/.config/<dir>/ (XDG Base Directory standard) */
   const char *home = platform_getenv("HOME");
   if (home && home[0] != '\0') {
-    size_t len = strlen(home) + strlen("/.config/application/") + 1;
+    size_t len = strlen(home) + strlen("/.config/") + strlen(dir_name) + 2;
     char *dir = malloc(len);
     if (!dir) {
       return NULL;
     }
-    snprintf(dir, len, "%s/.config/application/", home);
+    snprintf(dir, len, "%s/.config/%s/", home, dir_name);
     return dir;
   }
 
   return NULL;
 }
 
-char *platform_get_data_dir(void) {
-  /* Unix: Use $XDG_DATA_HOME/application/ if set */
+char *platform_get_data_dir(const char *app_name) {
+  const char *dir_name = (app_name && app_name[0] != '\0')
+                             ? app_name
+                             : platform_application_config()->data_directory;
+  /* Unix: Use $XDG_DATA_HOME/<dir>/ if set */
   const char *xdg_data_home = platform_getenv("XDG_DATA_HOME");
   if (xdg_data_home && xdg_data_home[0] != '\0') {
-    size_t len = strlen(xdg_data_home) + strlen("/application/") + 1;
+    size_t len = strlen(xdg_data_home) + 1 + strlen(dir_name) + 2;
     char *dir = malloc(len);
     if (!dir) {
       return NULL;
     }
-    snprintf(dir, len, "%s/application/", xdg_data_home);
+    snprintf(dir, len, "%s/%s/", xdg_data_home, dir_name);
     return dir;
   }
 
-  /* Fallback: ~/.local/share/application/ (XDG Base Directory standard) */
+  /* Fallback: ~/.local/share/<dir>/ (XDG Base Directory standard) */
   const char *home = platform_getenv("HOME");
   if (home && home[0] != '\0') {
-    size_t len = strlen(home) + strlen("/.local/share/application/") + 1;
+    size_t len = strlen(home) + strlen("/.local/share/") + strlen(dir_name) + 2;
     char *dir = malloc(len);
     if (!dir) {
       return NULL;
     }
-    snprintf(dir, len, "%s/.local/share/application/", home);
+    snprintf(dir, len, "%s/.local/share/%s/", home, dir_name);
     return dir;
   }
 
   return NULL;
 }
 
-#if !defined(__linux__)
 int platform_get_data_dir_candidates(const char *install_prefix, platform_directory_list_t *list_out) {
   (void)install_prefix;
   if (!list_out)

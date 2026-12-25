@@ -180,6 +180,7 @@ if(WIN32)
     lib/windows/frame_flush.c
   )
 elseif(APPLE)
+  enable_language(OBJC)
   target_sources(libplatform-objects PRIVATE
     lib/posix/thread.c
     lib/posix/string.c
@@ -202,6 +203,7 @@ elseif(APPLE)
     lib/posix/keyboard.c
     lib/posix/question.c
     lib/posix/wakeup.c
+    lib/macos/filesystem.m
     lib/macos/system.c
     lib/macos/font.c
     lib/macos/process.c
@@ -235,6 +237,7 @@ elseif(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
     lib/posix/question.c
     lib/posix/wakeup.c
     lib/posix/system.c
+    lib/linux/filesystem.c
     lib/linux/system.c
     lib/linux/systemd.c
     lib/linux/font.c
@@ -275,6 +278,7 @@ elseif(EMSCRIPTEN)
       lib/wasm/string.c
       lib/wasm/system.c
       lib/wasm/terminal.c
+      lib/wasm/stubs/filesystem.c
       lib/wasm/stubs/network.c
       lib/wasm/stubs/util.c
     )
@@ -338,10 +342,11 @@ cmake_utils_set_explicit_api(libplatform)
 if(BUILD_SHARED_LIBS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_link_options(libplatform PRIVATE "LINKER:--exclude-libs,ALL")
 endif()
-if(APPLE AND PLATFORM_IOS)
-  target_link_libraries(libplatform PUBLIC
-    "-framework Foundation"
-    "-framework Security")
+if(APPLE)
+  target_link_libraries(libplatform PUBLIC "-framework Foundation")
+  if(PLATFORM_IOS)
+    target_link_libraries(libplatform PUBLIC "-framework Security")
+  endif()
 endif()
 if(WIN32)
   target_link_libraries(libplatform PUBLIC dbghelp)

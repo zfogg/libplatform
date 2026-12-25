@@ -297,12 +297,12 @@ char *expand_path(const char *path) {
 
 char *get_config_dir(void) {
   /* Delegate to platform abstraction layer */
-  return platform_get_config_dir();
+  return platform_get_config_dir(NULL);
 }
 
 char *get_data_dir(void) {
   /* Delegate to platform abstraction layer */
-  return platform_get_data_dir();
+  return platform_get_data_dir(NULL);
 }
 
 char *get_log_dir(void) {
@@ -390,7 +390,7 @@ char *get_log_dir(void) {
 
 char *get_discovery_database_dir(void) {
   platform_directory_list_t data_dirs = {0};
-  if (platform_get_data_dir_candidates(&data_dirs) == ASCIICHAT_OK) {
+  if (platform_get_data_dir_candidates("/usr/local", &data_dirs) == ASCIICHAT_OK) {
     for (size_t i = 0; i < data_dirs.count; i++) {
       platform_directory_candidate_t *candidate = &data_dirs.candidates[i];
       if (platform_mkdir_recursive(candidate->path, candidate->mode) == ASCIICHAT_OK &&

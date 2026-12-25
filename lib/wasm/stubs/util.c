@@ -113,12 +113,6 @@ void platform_normalize_path_separators(char *path) {
   (void)path;
 }
 
-// Config directory stub
-char *platform_get_config_dir(void) {
-  static char config_dir[] = "/config";
-  return config_dir; // WASM virtual filesystem config directory
-}
-
 // Current working directory stub
 bool platform_get_cwd(char *cwd, size_t path_size) {
   if (!cwd || path_size == 0) {

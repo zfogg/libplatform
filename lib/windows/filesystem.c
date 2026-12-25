@@ -597,43 +597,73 @@ const char *platform_get_home_dir(void) {
   return NULL;
 }
 
-char *platform_get_config_dir(void) {
-  const platform_application_config_t *app_config = platform_application_config();
-  const char *config_directory = app_config->config_directory;
-  char appdata[MAX_PATH];
-  const char *config_home = platform_getenv("APPDATA");
-  if (config_home && config_home[0] != '\0') {
-    size_t len = strlen(config_home) + strlen(config_directory) + strlen("\\") + 1;
-    char *dir = malloc(len);
-    if (!dir) {
-      return NULL;
-    }
-    snprintf(dir, len, "%s\\%s\\", config_home, config_directory);
-    return dir;
+static char *windows_join_dir(const char *base, const char *app_name) {
+  if (!base || base[0] == '\0' || !app_name || app_name[0] == '\0') {
+    return NULL;
   }
-  if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_APPDATA, NULL, 0, appdata))) {
-    size_t len = strlen(appdata) + strlen(config_directory) + strlen("\\") + 1;
-    char *dir = malloc(len);
-    if (!dir) {
-      return NULL;
-    }
-    snprintf(dir, len, "%s\\%s\\", appdata, config_directory);
-    return dir;
+
+  size_t base_len = strlen(base);
+  while (base_len > 0 && (base[base_len - 1] == '\\' || base[base_len - 1] == '/')) {
+    base_len--;
+  }
+
+  size_t app_len = strlen(app_name);
+  size_t len = base_len + 1 + app_len + 2;
+  char *dir = malloc(len);
+  if (!dir) {
+    return NULL;
+  }
+  snprintf(dir, len, "%.*s\\%s\\", (int)base_len, base, app_name);
+  return dir;
+}
+
+char *platform_get_config_dir(const char *app_name) {
+  const char *config_directory = (app_name && app_name[0] != '\0')
+                                     ? app_name
+                                     : platform_application_config()->config_directory;
+  const char *appdata_env = platform_getenv("APPDATA");
+  if (appdata_env && appdata_env[0] != '\0') {
+    return windows_join_dir(appdata_env, config_directory);
+  }
+
+  char folder[MAX_PATH];
+  if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_APPDATA, NULL, 0, folder)) && folder[0] != '\0') {
+    return windows_join_dir(folder, config_directory);
+  }
+
+  const char *local_env = platform_getenv("LOCALAPPDATA");
+  if (local_env && local_env[0] != '\0') {
+    return windows_join_dir(local_env, config_directory);
+  }
+
+  if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, folder)) && folder[0] != '\0') {
+    return windows_join_dir(folder, config_directory);
   }
 
   return NULL;
 }
 
-char *platform_get_data_dir(void) {
-  char localappdata[MAX_PATH];
-  if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, localappdata))) {
-    size_t len = strlen(localappdata) + strlen("\\application\\") + 1;
-    char *dir = malloc(len);
-    if (!dir) {
-      return NULL;
-    }
-    snprintf(dir, len, "%s\\application\\", localappdata);
-    return dir;
+char *platform_get_data_dir(const char *app_name) {
+  const char *data_directory = (app_name && app_name[0] != '\0')
+                                   ? app_name
+                                   : platform_application_config()->data_directory;
+  const char *local_env = platform_getenv("LOCALAPPDATA");
+  if (local_env && local_env[0] != '\0') {
+    return windows_join_dir(local_env, data_directory);
+  }
+
+  char folder[MAX_PATH];
+  if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, folder)) && folder[0] != '\0') {
+    return windows_join_dir(folder, data_directory);
+  }
+
+  const char *appdata_env = platform_getenv("APPDATA");
+  if (appdata_env && appdata_env[0] != '\0') {
+    return windows_join_dir(appdata_env, data_directory);
+  }
+
+  if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_APPDATA, NULL, 0, folder)) && folder[0] != '\0') {
+    return windows_join_dir(folder, data_directory);
   }
 
   return NULL;
@@ -653,19 +683,18 @@ int platform_get_data_dir_candidates(const char *install_prefix, platform_direct
     return 0;
   }
 
+  const char *data_directory = platform_application_config()->data_directory;
   list_out->candidates = calloc(1, sizeof(*list_out->candidates));
   if (!list_out->candidates) {
     return -1;
   }
 
-  size_t len = strlen(program_data) + strlen("\\application\\") + 1;
-  list_out->candidates[0].path = malloc(len);
+  list_out->candidates[0].path = windows_join_dir(program_data, data_directory);
   if (!list_out->candidates[0].path) {
     platform_directory_list_destroy(list_out);
     return -1;
   }
 
-  snprintf(list_out->candidates[0].path, len, "%s\\application\\", program_data);
   list_out->candidates[0].mode = 0755;
   list_out->count = 1;
   return 0;

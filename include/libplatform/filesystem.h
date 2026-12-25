@@ -750,57 +750,38 @@ PLATFORM_API const char *platform_get_home_dir(void);
 /**
  * @brief Get the application configuration directory
  *
- * Platform-specific implementation:
- *   - POSIX: Returns $XDG_CONFIG_HOME/application/ (default: ~/.config/application/)
- *   - Windows: Returns %APPDATA%\application\
+ * Platform-specific fallback chains:
+ *   - Linux: $XDG_CONFIG_HOME/<app_name>/ -> $HOME/.config/<app_name>/
+ *   - macOS: $XDG_CONFIG_HOME/<app_name>/ -> ~/Library/Application Support/<app_name>/ -> $HOME/.config/<app_name>/
+ *   - Windows: %APPDATA%\<app_name>\ -> CSIDL_APPDATA\<app_name>\ -> %LOCALAPPDATA%\<app_name>\ -> CSIDL_LOCAL_APPDATA\<app_name>\
+ *   - WASM: /config/<app_name>/
  *
+ * @param app_name Application directory name (e.g., "ascii-chat"). If NULL or
+ *                 empty, falls back to platform_application_config()->config_directory.
  * @return Allocated string with config directory path (including trailing separator),
- *         or NULL on error. Caller must free with SAFE_FREE()
- *
- * @note The returned string includes a trailing path separator (/ or \)
- * @note Returns a freshly allocated string each time; caller must free it
- * @note Returns NULL if home directory cannot be determined
- *
- * @par Example:
- * @code{.c}
- * char *config_dir = platform_get_config_dir();
- * if (config_dir) {
- *   // config_dir = "/home/user/.config/application/" on Linux
- *   // config_dir = "C:\\Users\\user\\AppData\\Roaming\\application\\" on Windows
- *   SAFE_FREE(config_dir);
- * }
- * @endcode
+ *         or NULL on error. Caller must free() the returned string.
  *
  * @ingroup platform
  */
-PLATFORM_API char *platform_get_config_dir(void);
+PLATFORM_API char *platform_get_config_dir(const char *app_name);
 
 /**
  * @brief Get the application data directory
  *
- * Platform-specific implementation:
- *   - POSIX: Returns $XDG_DATA_HOME/application/ (default: ~/.local/share/application/)
- *   - Windows: Returns %APPDATA%\application\
+ * Platform-specific fallback chains:
+ *   - Linux: $XDG_DATA_HOME/<app_name>/ -> $HOME/.local/share/<app_name>/
+ *   - macOS: $XDG_DATA_HOME/<app_name>/ -> ~/Library/Application Support/<app_name>/ -> $HOME/.local/share/<app_name>/
+ *   - Windows: %LOCALAPPDATA%\<app_name>\ -> CSIDL_LOCAL_APPDATA\<app_name>\ -> %APPDATA%\<app_name>\ -> CSIDL_APPDATA\<app_name>\
+ *   - WASM: NULL
  *
+ * @param app_name Application directory name (e.g., "ascii-chat"). If NULL or
+ *                 empty, falls back to platform_application_config()->data_directory.
  * @return Allocated string with data directory path (including trailing separator),
  *         or NULL on error. Caller must free() the returned string.
  *
- * @note Creates the directory if it doesn't exist
- * @note Thread-safe (returns newly allocated string each time)
- *
- * @par Example:
- * @code{.c}
- * char *data_dir = platform_get_data_dir();
- * if (data_dir) {
- *   // data_dir = "/home/user/.local/share/application/" on Linux
- *   // data_dir = "C:\\Users\\user\\AppData\\Roaming\\application\\" on Windows
- *   SAFE_FREE(data_dir);
- * }
- * @endcode
- *
  * @ingroup platform
  */
-PLATFORM_API char *platform_get_data_dir(void);
+PLATFORM_API char *platform_get_data_dir(const char *app_name);
 
 /**
  * @brief Get application data directory candidates
