@@ -480,6 +480,8 @@ check_available:
 }
 
 static void reset_symbolizer_commands(void) {
+  atomic_store(&g_symbolizer_detected, false);
+  g_symbolizer_type = SYMBOLIZER_NONE;
   if (lifecycle_shutdown(&g_llvm_symbolizer_lc)) {
     atomic_store(&g_llvm_symbolizer_available, false);
     g_llvm_symbolizer_cmd[0] = '\0';
@@ -536,6 +538,10 @@ int symbol_cache_init(const char *executable_name, const char *const *library_na
     lifecycle_init_abort(&g_symbol_cache_lc);
     return EAGAIN;
   }
+
+  // Reset cached symbolizer detection so each init evaluates the current PATH /
+  // LLVM_SYMBOLIZER_PATH / ADDR2LINE_PATH environment cleanly.
+  reset_symbolizer_commands();
 
   // Initialize uthash head to NULL (required)
   g_symbol_cache = NULL;
