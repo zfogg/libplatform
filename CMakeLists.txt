@@ -410,3 +410,9 @@ if(BUILD_TESTS AND PROJECT_IS_TOP_LEVEL)
     add_test(NAME libplatform-subprocess-test COMMAND libplatform-subprocess-test)
   endif()
 endif()
+
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/build_system/LinkerSummary.cmake")
+  include("${CMAKE_CURRENT_SOURCE_DIR}/deps/cmake-utils/build_system/LinkerSummary.cmake")
+  cmake_utils_log_toolchain_summary()
+endif()
