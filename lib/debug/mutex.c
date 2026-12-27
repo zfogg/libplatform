@@ -218,7 +218,7 @@ static void register_thread_if_needed(void) {
 // Public Stack Operations (Debug builds only)
 // ============================================================================
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 
 static void mutex_stack_push(uintptr_t mutex_key, const char *mutex_name, mutex_stack_state_t state) {
   thread_lock_stack_t *stack = get_thread_local_stack();
@@ -729,7 +729,7 @@ void mutex_stack_detect_deadlocks(void) {
 // Condition Variable Deadlock Detection (Debug builds only)
 // ============================================================================
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 
 #define COND_DEADLOCK_THRESHOLD_NS (5ULL * 1000000000ULL) // 5 seconds
 static _Atomic uint64_t g_next_cond_check_ns;
@@ -913,7 +913,7 @@ void debug_sync_check_cond_deadlocks(void) {
 // ============================================================================
 
 int mutex_stack_init(void) {
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   atomic_store(&g_next_cond_check_ns, 0);
 #endif
   // No initialization needed - registry uses lock-free atomic operations
@@ -982,7 +982,7 @@ void mutex_stack_cleanup(void) {
 // These no-op implementations replace the debug implementations in release builds
 // (when debug/mutex.c is not compiled into the library)
 
-#ifdef NDEBUG
+#if !LIBPLATFORM_DEBUG_SYNC
 
 void mutex_stack_push_locked(uintptr_t mutex_key, const char *mutex_name) {
   (void)mutex_key;

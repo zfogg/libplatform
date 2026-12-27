@@ -32,7 +32,7 @@ static uint64_t time_ns_to_ms(uint64_t ns) { return (ns + 999999ULL) / 1000000UL
  */
 int cond_init(cond_t *cond, const char *name) {
   InitializeConditionVariable(&cond->impl);
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   cond->last_signal_time_ns = 0;
   cond->last_broadcast_time_ns = 0;
   cond->last_wait_time_ns = 0;

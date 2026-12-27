@@ -22,7 +22,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 
 /**
  * @brief Hook called when a mutex is successfully locked

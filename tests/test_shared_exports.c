@@ -8,7 +8,7 @@
 #endif
 
 int main(void) {
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   char buffer[8];
   if (mutex_format_state(NULL, buffer, sizeof(buffer)) != 0 ||
       rwlock_format_state(NULL, buffer, sizeof(buffer)) != 0 ||

@@ -49,7 +49,7 @@
 typedef struct {
   CRITICAL_SECTION impl; ///< Underlying Windows critical section
   const char *name;      ///< Human-readable name for named registry (all builds)
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   LIBPLATFORM_ATOMIC(uint64_t) last_lock_time_ns;      ///< Timestamp of last lock acquisition (nanoseconds)
   LIBPLATFORM_ATOMIC(uint64_t) last_unlock_time_ns;    ///< Timestamp of last unlock (nanoseconds)
   LIBPLATFORM_ATOMIC(uintptr_t) currently_held_by_key; ///< Registry key of thread holding the lock (0 if free)
@@ -68,7 +68,7 @@ typedef struct {
 typedef struct {
   pthread_mutex_t impl; ///< Underlying POSIX mutex
   const char *name;     ///< Human-readable name for named registry (all builds)
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   LIBPLATFORM_ATOMIC(uint64_t) last_lock_time_ns;      ///< Timestamp of last lock acquisition (nanoseconds)
   LIBPLATFORM_ATOMIC(uint64_t) last_unlock_time_ns;    ///< Timestamp of last unlock (nanoseconds)
   LIBPLATFORM_ATOMIC(uintptr_t) currently_held_by_key; ///< Registry key of thread holding the lock (0 if free)
@@ -85,7 +85,7 @@ typedef struct {
 extern "C" {
 #endif
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 // Only declare these when not in release mode
 // The actual implementations are in lib/debug/lock.c when DEBUG_LOCKS is enabled
 PLATFORM_API int debug_sync_mutex_lock(mutex_t *mutex, const char *file_name, int line_number, const char *function_name);
@@ -132,7 +132,7 @@ PLATFORM_API int mutex_destroy(mutex_t *mutex);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void mutex_on_lock(mutex_t *mutex);
 #else
 #define mutex_on_lock(mutex) ((void)0)
@@ -147,7 +147,7 @@ PLATFORM_API void mutex_on_lock(mutex_t *mutex);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void mutex_on_unlock(mutex_t *mutex);
 #else
 #define mutex_on_unlock(mutex) ((void)0)
@@ -163,7 +163,7 @@ PLATFORM_API void mutex_on_unlock(mutex_t *mutex);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void mutex_on_trylock(mutex_t *mutex, bool success);
 #else
 #define mutex_on_trylock(mutex, success) ((void)0)
@@ -181,7 +181,7 @@ PLATFORM_API void mutex_on_trylock(mutex_t *mutex, bool success);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 /** Format diagnostic state into a caller-owned buffer. */
 PLATFORM_API int mutex_format_state(const mutex_t *value, char *buffer, size_t size);
 PLATFORM_API void mutex_log_state(const mutex_t *mutex, const char *file, int line, const char *func);
@@ -245,7 +245,7 @@ PLATFORM_API int mutex_unlock_impl(mutex_t *mutex);
  *
  * @ingroup platform
  */
-#ifdef NDEBUG
+#if !LIBPLATFORM_DEBUG_SYNC
 #define mutex_lock(mutex) mutex_lock_impl(mutex)
 #else
 #define mutex_lock(mutex)                                                                                              \
@@ -262,7 +262,7 @@ PLATFORM_API int mutex_unlock_impl(mutex_t *mutex);
  *
  * @ingroup platform
  */
-#ifdef NDEBUG
+#if !LIBPLATFORM_DEBUG_SYNC
 #define mutex_trylock(mutex) mutex_trylock_impl(mutex)
 #else
 #define mutex_trylock(mutex)                                                                                           \
@@ -281,7 +281,7 @@ PLATFORM_API int mutex_unlock_impl(mutex_t *mutex);
  *
  * @ingroup platform
  */
-#ifdef NDEBUG
+#if !LIBPLATFORM_DEBUG_SYNC
 #define mutex_unlock(mutex) mutex_unlock_impl(mutex)
 #else
 #define mutex_unlock(mutex)                                                                                            \

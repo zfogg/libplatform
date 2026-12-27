@@ -42,7 +42,7 @@ typedef struct {
   CONDITION_VARIABLE impl; ///< Underlying Windows condition variable
   const char *name;        ///< Human-readable name for named registry (all builds)
   LIBPLATFORM_ATOMIC(uint_fast64_t) waiting_count;  ///< Number of threads currently waiting
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   LIBPLATFORM_ATOMIC(uint64_t) last_signal_time_ns;    ///< Timestamp of last signal (nanoseconds)
   _Atomic(uint64_t) last_broadcast_time_ns; ///< Timestamp of last broadcast (nanoseconds)
   _Atomic(uint64_t) last_wait_time_ns;      ///< Timestamp of last wait (nanoseconds)
@@ -72,7 +72,7 @@ typedef struct {
   pthread_cond_t impl;    ///< Underlying POSIX condition variable
   const char *name;       ///< Human-readable name for named registry (all builds)
   atomic_uint_fast64_t waiting_count; ///< Number of threads currently waiting
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   _Atomic(uint64_t) last_signal_time_ns;    ///< Timestamp of last signal (nanoseconds)
   _Atomic(uint64_t) last_broadcast_time_ns; ///< Timestamp of last broadcast (nanoseconds)
   _Atomic(uint64_t) last_wait_time_ns;      ///< Timestamp of last wait (nanoseconds)
@@ -196,7 +196,7 @@ PLATFORM_API int cond_broadcast(cond_t *cond);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void cond_on_wait(cond_t *cond, mutex_t *mutex, const char *file, int line, const char *func);
 /** Finish wait accounting after the associated mutex has been reacquired. */
 PLATFORM_API void cond_on_wait_end(cond_t *cond);
@@ -207,7 +207,7 @@ PLATFORM_API bool cond_total_wait_ns(const cond_t *cond, uint64_t now_ns, uint64
 #endif
 
 // Forward declare debug_sync functions (only in debug builds)
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API int debug_sync_cond_wait(cond_t *cond, mutex_t *mutex, const char *file, int line, const char *func);
 PLATFORM_API int debug_sync_cond_timedwait(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns, const char *file, int line,
                               const char *func);
@@ -223,7 +223,7 @@ PLATFORM_API bool debug_sync_is_initialized(void);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void cond_on_signal(cond_t *cond);
 #else
 #define cond_on_signal(cond) ((void)0)
@@ -238,7 +238,7 @@ PLATFORM_API void cond_on_signal(cond_t *cond);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void cond_on_broadcast(cond_t *cond);
 #else
 #define cond_on_broadcast(cond) ((void)0)
@@ -256,7 +256,7 @@ PLATFORM_API void cond_on_broadcast(cond_t *cond);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 /** Format diagnostic state into a caller-owned buffer. */
 PLATFORM_API int cond_format_state(const cond_t *value, char *buffer, size_t size);
 PLATFORM_API void cond_log_state(const cond_t *cond, const char *file, int line, const char *func);
@@ -287,7 +287,7 @@ PLATFORM_API void cond_log_state(const cond_t *cond, const char *file, int line,
  *
  * @ingroup platform
  */
-#ifdef NDEBUG
+#if !LIBPLATFORM_DEBUG_SYNC
 #define cond_wait(cond, mutex) cond_wait_impl(cond, mutex)
 #else
 #define cond_wait(cond, mutex)                                                                                         \
@@ -312,7 +312,7 @@ PLATFORM_API void cond_log_state(const cond_t *cond, const char *file, int line,
  *
  * @ingroup platform
  */
-#ifdef NDEBUG
+#if !LIBPLATFORM_DEBUG_SYNC
 #define cond_timedwait(cond, mutex, timeout_ns) cond_timedwait_impl(cond, mutex, timeout_ns)
 #else
 #define cond_timedwait(cond, mutex, timeout_ns)                                                                        \

@@ -44,7 +44,7 @@
 typedef struct {
   SRWLOCK impl;     ///< Underlying Windows SRW lock
   const char *name; ///< Human-readable name for named registry (all builds)
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   _Atomic(uint64_t) last_rdlock_time_ns; ///< Timestamp of last read lock acquisition (nanoseconds)
   _Atomic(uint64_t) last_wrlock_time_ns; ///< Timestamp of last write lock acquisition (nanoseconds)
   _Atomic(uint64_t) last_unlock_time_ns; ///< Timestamp of last unlock (nanoseconds)
@@ -64,7 +64,7 @@ typedef struct {
 typedef struct {
   pthread_rwlock_t impl; ///< Underlying POSIX rwlock
   const char *name;      ///< Human-readable name for named registry (all builds)
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   _Atomic(uint64_t) last_rdlock_time_ns; ///< Timestamp of last read lock acquisition (nanoseconds)
   _Atomic(uint64_t) last_wrlock_time_ns; ///< Timestamp of last write lock acquisition (nanoseconds)
   _Atomic(uint64_t) last_unlock_time_ns; ///< Timestamp of last unlock (nanoseconds)
@@ -124,7 +124,7 @@ PLATFORM_API int rwlock_destroy(rwlock_t *lock);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void rwlock_on_rdlock(rwlock_t *rwlock);
 #else
 #define rwlock_on_rdlock(rwlock) ((void)0)
@@ -139,7 +139,7 @@ PLATFORM_API void rwlock_on_rdlock(rwlock_t *rwlock);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void rwlock_on_wrlock(rwlock_t *rwlock);
 #else
 #define rwlock_on_wrlock(rwlock) ((void)0)
@@ -154,7 +154,7 @@ PLATFORM_API void rwlock_on_wrlock(rwlock_t *rwlock);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void rwlock_on_unlock(rwlock_t *rwlock);
 #else
 #define rwlock_on_unlock(rwlock) ((void)0)
@@ -172,7 +172,7 @@ PLATFORM_API void rwlock_on_unlock(rwlock_t *rwlock);
  *
  * @ingroup platform
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 /** Format diagnostic state into a caller-owned buffer. */
 PLATFORM_API int rwlock_format_state(const rwlock_t *value, char *buffer, size_t size);
 PLATFORM_API void rwlock_log_state(const rwlock_t *rwlock, const char *file, int line, const char *func);

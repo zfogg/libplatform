@@ -31,7 +31,7 @@
 int mutex_init(mutex_t *mutex, const char *name) {
   int err = pthread_mutex_init(&mutex->impl, NULL);
   if (err == 0) {
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
     mutex->last_lock_time_ns = 0;
     mutex->last_unlock_time_ns = 0;
     mutex->currently_held_by_key = 0;
@@ -79,19 +79,19 @@ int mutex_lock_impl(mutex_t *mutex) {
  * @return 0 on success, EBUSY if already locked, other error code on failure
  */
 int mutex_trylock_impl(mutex_t *mutex) {
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   // Track lock attempt on stack
 #endif
 
   int err = pthread_mutex_trylock(&mutex->impl);
   if (err == 0) {
     // Mark as successfully locked
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 #endif
     mutex_on_trylock(mutex, true);
   } else {
     // Lock failed, remove from stack
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 #endif
     mutex_on_trylock(mutex, false);
   }

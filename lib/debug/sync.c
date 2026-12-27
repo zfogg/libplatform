@@ -53,7 +53,7 @@
 // Helper Functions (Debug builds only)
 // ============================================================================
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 
 /**
  * @brief Format elapsed time string (uses time_pretty for consistent formatting)
@@ -590,7 +590,7 @@ int debug_sync_cond_wait(cond_t *cond, mutex_t *mutex, const char *file_name, in
   (void)function_name;
   cond_on_wait(cond, mutex, file_name, line_number, function_name);
   int result = cond_wait_impl(cond, mutex);
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   cond_on_wait_end(cond);
 #endif
   return result;
@@ -603,7 +603,7 @@ int debug_sync_cond_timedwait(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns,
   (void)function_name;
   cond_on_wait(cond, mutex, file_name, line_number, function_name);
   int result = cond_timedwait_impl(cond, mutex, timeout_ns);
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   cond_on_wait_end(cond);
 #endif
   return result;
@@ -631,7 +631,7 @@ bool debug_sync_is_initialized(void) {
 // Release Build Stubs (NDEBUG)
 // ============================================================================
 
-#ifdef NDEBUG
+#if !LIBPLATFORM_DEBUG_SYNC
 
 void debug_sync_print_state(void) {
   // No-op in release builds
@@ -664,7 +664,7 @@ int debug_sync_init(void) {
   return 0;
 }
 static void debug_sync_print_sync(void) {
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   debug_sync_print_state();
   named_print_hash_stats();
 #else
@@ -722,7 +722,7 @@ static void *debug_sync_worker(void *unused) {
   (void)unused;
   while (!atomic_load_bool_impl(&g_exiting)) {
     debug_sync_poll();
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
     if (!atomic_load_bool_impl(&g_exiting)) {
       debug_sync_check_cond_deadlocks();
       mutex_stack_detect_deadlocks();
@@ -790,7 +790,7 @@ void debug_sync_destroy(void) {
   }
 }
 void debug_sync_final_cleanup(void) {
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   mutex_stack_cleanup_current_thread();
 #endif
 }

@@ -101,8 +101,26 @@ if(USE_MUSL)
 endif()
 if(NDEBUG)
   target_compile_definitions(libplatform-objects PRIVATE NDEBUG)
-  target_compile_definitions(libplatform INTERFACE NDEBUG)
 endif()
+set(_libplatform_effective_c_flags "${CMAKE_C_FLAGS}")
+if(CMAKE_BUILD_TYPE)
+  string(TOUPPER "${CMAKE_BUILD_TYPE}" _libplatform_build_type_upper)
+  if(DEFINED CMAKE_C_FLAGS_${_libplatform_build_type_upper})
+    string(APPEND _libplatform_effective_c_flags " ${CMAKE_C_FLAGS_${_libplatform_build_type_upper}}")
+  endif()
+endif()
+if(NDEBUG OR _libplatform_effective_c_flags MATCHES "(^|[ \t])[-/]DNDEBUG([= \t]|$)")
+  set(LIBPLATFORM_DEBUG_SYNC 0)
+else()
+  set(LIBPLATFORM_DEBUG_SYNC 1)
+endif()
+unset(_libplatform_effective_c_flags)
+unset(_libplatform_build_type_upper)
+set(LIBPLATFORM_GENERATED_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/include/libplatform/abi_config.h.in"
+  "${LIBPLATFORM_GENERATED_INCLUDE_DIR}/libplatform/abi_config.h"
+  @ONLY)
 if(LIBPLATFORM_BUILD_SHARED)
   target_compile_definitions(libplatform-objects PRIVATE PLATFORM_BUILDING_DLL)
 else()
@@ -289,7 +307,10 @@ elseif(EMSCRIPTEN)
   endif()
 endif()
 
-target_include_directories(libplatform-objects PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+target_include_directories(libplatform-objects PUBLIC
+  $<BUILD_INTERFACE:${LIBPLATFORM_GENERATED_INCLUDE_DIR}>
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_include_directories(libplatform-objects PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/lib)
 target_include_directories(libplatform-objects PRIVATE ${LIBPLATFORM_UTF8PROC_SOURCE_DIR})
 if(DEFINED KERNEL_HEADERS_DIR AND EXISTS "${KERNEL_HEADERS_DIR}")
@@ -299,6 +320,7 @@ if(LIBEXECINFO_INCLUDE_DIRS)
   target_include_directories(libplatform-objects PRIVATE ${LIBEXECINFO_INCLUDE_DIRS})
 endif()
 target_include_directories(libplatform PUBLIC
+  $<BUILD_INTERFACE:${LIBPLATFORM_GENERATED_INCLUDE_DIR}>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_link_libraries(libplatform-objects PRIVATE "${LIBPLATFORM_UTF8PROC_TARGET}")
@@ -364,7 +386,10 @@ if(PROJECT_IS_TOP_LEVEL)
     install(TARGETS utf8proc EXPORT libplatformTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}/utf8proc.h" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
   endif()
-  install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+  install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+    PATTERN "*.h.in" EXCLUDE)
+  install(FILES "${LIBPLATFORM_GENERATED_INCLUDE_DIR}/libplatform/abi_config.h"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/libplatform")
   install(EXPORT libplatformTargets NAMESPACE libplatform:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/libplatform)
   configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/libplatformConfig.cmake.in"
@@ -403,6 +428,22 @@ if(BUILD_TESTS AND PROJECT_IS_TOP_LEVEL)
   target_compile_definitions(libplatform-test PRIVATE PLATFORM_STATIC)
   target_link_libraries(libplatform-test PRIVATE libplatform Catch2::Catch2WithMain)
   catch_discover_tests(libplatform-test)
+  add_executable(libplatform-cross-abi-test tests/test_ndebug_abi.cpp)
+  target_compile_definitions(libplatform-cross-abi-test PRIVATE PLATFORM_STATIC)
+  if(LIBPLATFORM_DEBUG_SYNC EQUAL 0)
+    # Exercise a Debug consumer (NDEBUG undefined) linked against a Release libplatform.
+    if(MSVC)
+      target_compile_options(libplatform-cross-abi-test PRIVATE /UNDEBUG)
+    else()
+      target_compile_options(libplatform-cross-abi-test PRIVATE -UNDEBUG)
+    endif()
+    target_compile_definitions(libplatform-cross-abi-test PRIVATE LIBPLATFORM_TEST_EXPECT_CONSUMER_NDEBUG=0)
+  else()
+    # Exercise a Release consumer (NDEBUG defined) linked against a Debug libplatform.
+    target_compile_definitions(libplatform-cross-abi-test PRIVATE NDEBUG LIBPLATFORM_TEST_EXPECT_CONSUMER_NDEBUG=1)
+  endif()
+  target_link_libraries(libplatform-cross-abi-test PRIVATE libplatform Catch2::Catch2WithMain)
+  catch_discover_tests(libplatform-cross-abi-test TEST_PREFIX "cross-abi: ")
   if(NOT WIN32)
     add_executable(libplatform-subprocess-gate-test tests/test_subprocess_gate.c)
     target_link_libraries(libplatform-subprocess-gate-test PRIVATE libplatform)

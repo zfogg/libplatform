@@ -5,6 +5,22 @@
 #include <libplatform/mutex.h>
 #include <libplatform/rwlock.h>
 
+#ifdef LIBPLATFORM_TEST_EXPECT_CONSUMER_NDEBUG
+#  if LIBPLATFORM_TEST_EXPECT_CONSUMER_NDEBUG == 0
+#    ifdef NDEBUG
+#      error "Expected Debug consumer without NDEBUG against Release libplatform"
+#    endif
+static_assert(LIBPLATFORM_DEBUG_SYNC == 0,
+              "Release libplatform must freeze LIBPLATFORM_DEBUG_SYNC=0 for Debug consumers");
+#  else
+#    ifndef NDEBUG
+#      error "Expected Release consumer with NDEBUG against Debug libplatform"
+#    endif
+static_assert(LIBPLATFORM_DEBUG_SYNC == 1,
+              "Debug libplatform must freeze LIBPLATFORM_DEBUG_SYNC=1 for Release consumers");
+#  endif
+#endif
+
 namespace {
 
 constexpr uint64_t kGuardMagic = 0xDEADBEEFCAFEBABEULL;

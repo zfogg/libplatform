@@ -88,7 +88,7 @@ extern "C" {
  */
 typedef struct {
   LIBPLATFORM_ATOMIC(uint64_t) impl; ///< Underlying C11 atomic value
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   LIBPLATFORM_ATOMIC(uint64_t) change_count;
   LIBPLATFORM_ATOMIC(uint64_t) last_store_time_ns;
   LIBPLATFORM_ATOMIC(uint64_t) last_load_time_ns;
@@ -122,7 +122,7 @@ typedef struct {
  */
 typedef struct {
   LIBPLATFORM_ATOMIC(void *) impl; ///< Underlying C11 atomic pointer
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   LIBPLATFORM_ATOMIC(uint64_t) change_count;
   LIBPLATFORM_ATOMIC(uint64_t) last_store_time_ns;
   LIBPLATFORM_ATOMIC(uint64_t) last_load_time_ns;
@@ -146,7 +146,7 @@ typedef struct {
  * @param a Pointer to atomic_t
  * @return Current boolean value
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API bool atomic_load_bool(atomic_t *a);
 #else
 #define atomic_load_bool(a) ((bool)atomic_load_bool_impl(a))
@@ -159,7 +159,7 @@ PLATFORM_API bool atomic_load_bool_impl(const atomic_t *a);
  * @param a Pointer to atomic_t
  * @param value Value to store
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void atomic_store_bool(atomic_t *a, bool value);
 #else
 #define atomic_store_bool(a, value) atomic_store_bool_impl((a), (uint64_t)(value))
@@ -174,7 +174,7 @@ PLATFORM_API void atomic_store_bool_impl(atomic_t *a, uint64_t value);
  * @param new_value Value to store if comparison succeeds
  * @return true if swap succeeded, false otherwise
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API bool atomic_cas_bool(atomic_t *a, bool *expected, bool new_value);
 #else
 #define atomic_cas_bool(a, expected, new_value) atomic_cas_bool_impl((a), (expected), (new_value))
@@ -191,7 +191,7 @@ PLATFORM_API bool atomic_cas_bool_impl(atomic_t *a, bool *expected, bool new_val
  * Atomically swaps the new value for the old value and returns the old value.
  * Avoids TOCTOU race conditions present in load+check+cas patterns.
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API bool atomic_exchange_bool(atomic_t *a, bool new_value);
 #else
 #define atomic_exchange_bool(a, new_value) atomic_exchange_bool_impl((a), (new_value))
@@ -208,7 +208,7 @@ PLATFORM_API bool atomic_exchange_bool_impl(atomic_t *a, bool new_value);
  * @param a Pointer to atomic_t
  * @return Current int value
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API int atomic_load_int(atomic_t *a);
 #else
 #define atomic_load_int(a) ((int)atomic_load_int_impl(a))
@@ -221,7 +221,7 @@ PLATFORM_API int atomic_load_int_impl(const atomic_t *a);
  * @param a Pointer to atomic_t
  * @param value Value to store
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void atomic_store_int(atomic_t *a, int value);
 #else
 #define atomic_store_int(a, value) atomic_store_int_impl((a), (uint64_t)(int32_t)(value))
@@ -235,7 +235,7 @@ PLATFORM_API void atomic_store_int_impl(atomic_t *a, uint64_t value);
  * @param delta Value to add
  * @return Previous value before the add
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API int atomic_fetch_add_int(atomic_t *a, int delta);
 #else
 #define atomic_fetch_add_int(a, delta) ((int)atomic_fetch_add_int_impl((a), (int64_t)(delta)))
@@ -249,7 +249,7 @@ PLATFORM_API int atomic_fetch_add_int_impl(atomic_t *a, int64_t delta);
  * @param delta Value to subtract
  * @return Previous value before the subtract
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API int atomic_fetch_sub_int(atomic_t *a, int delta);
 #else
 #define atomic_fetch_sub_int(a, delta) ((int)atomic_fetch_sub_int_impl((a), (int64_t)(delta)))
@@ -264,7 +264,7 @@ PLATFORM_API int atomic_fetch_sub_int_impl(atomic_t *a, int64_t delta);
  * @param new_value Value to store if comparison succeeds
  * @return true if swap succeeded, false otherwise
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API bool atomic_cas_int(atomic_t *a, int *expected, int new_value);
 #else
 #define atomic_cas_int(a, expected, new_value) atomic_cas_int_impl((a), (expected), (new_value))
@@ -281,7 +281,7 @@ PLATFORM_API bool atomic_cas_int_impl(atomic_t *a, int *expected, int new_value)
  * @param a Pointer to atomic_t
  * @return Current uint64_t value
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API uint64_t atomic_load_u64(const atomic_t *a);
 #else
 #define atomic_load_u64(a) atomic_load_u64_impl(a)
@@ -294,7 +294,7 @@ PLATFORM_API uint64_t atomic_load_u64_impl(const atomic_t *a);
  * @param a Pointer to atomic_t
  * @param value Value to store
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void atomic_store_u64(atomic_t *a, uint64_t value);
 #else
 #define atomic_store_u64(a, value) atomic_store_u64_impl((a), (value))
@@ -308,7 +308,7 @@ PLATFORM_API void atomic_store_u64_impl(atomic_t *a, uint64_t value);
  * @param delta Value to add
  * @return Previous value before the add
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API uint64_t atomic_fetch_add_u64(atomic_t *a, uint64_t delta);
 #else
 #define atomic_fetch_add_u64(a, delta) atomic_fetch_add_u64_impl((a), (delta))
@@ -322,7 +322,7 @@ PLATFORM_API uint64_t atomic_fetch_add_u64_impl(atomic_t *a, uint64_t delta);
  * @param delta Value to subtract
  * @return Previous value before the subtract
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API uint64_t atomic_fetch_sub_u64(atomic_t *a, uint64_t delta);
 #else
 #define atomic_fetch_sub_u64(a, delta) atomic_fetch_sub_u64_impl((a), (delta))
@@ -337,7 +337,7 @@ PLATFORM_API uint64_t atomic_fetch_sub_u64_impl(atomic_t *a, uint64_t delta);
  * @param new_value Value to store if comparison succeeds
  * @return true if swap succeeded, false otherwise
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API bool atomic_cas_u64(atomic_t *a, uint64_t *expected, uint64_t new_value);
 #else
 #define atomic_cas_u64(a, expected, new_value) atomic_cas_u64_impl((a), (expected), (new_value))
@@ -360,7 +360,7 @@ PLATFORM_API bool atomic_cas_u64_impl(atomic_t *a, uint64_t *expected, uint64_t 
  * // old is the previous value, atomically
  * @endcode
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API uint64_t atomic_exchange_u64(atomic_t *a, uint64_t new_value);
 #else
 #define atomic_exchange_u64(a, new_value) atomic_exchange_u64_impl((a), (new_value))
@@ -377,7 +377,7 @@ PLATFORM_API uint64_t atomic_exchange_u64_impl(atomic_t *a, uint64_t new_value);
  * @param a Pointer to atomic_ptr_t
  * @return Current pointer value
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void *atomic_ptr_load(atomic_ptr_t *a);
 #else
 #define atomic_ptr_load(a) atomic_ptr_load_impl(a)
@@ -390,7 +390,7 @@ PLATFORM_API void *atomic_ptr_load_impl(const atomic_ptr_t *a);
  * @param a Pointer to atomic_ptr_t
  * @param value Pointer value to store
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void atomic_ptr_store(atomic_ptr_t *a, void *value);
 #else
 #define atomic_ptr_store(a, value) atomic_ptr_store_impl((a), (value))
@@ -405,7 +405,7 @@ PLATFORM_API void atomic_ptr_store_impl(atomic_ptr_t *a, void *value);
  * @param new_value Pointer value to store if comparison succeeds
  * @return true if swap succeeded, false otherwise
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API bool atomic_ptr_cas(atomic_ptr_t *a, void **expected, void *new_value);
 #else
 #define atomic_ptr_cas(a, expected, new_value) atomic_ptr_cas_impl((a), (expected), (new_value))
@@ -419,7 +419,7 @@ PLATFORM_API bool atomic_ptr_cas_impl(atomic_ptr_t *a, void **expected, void *ne
  * @param new_value Pointer value to store
  * @return Previous pointer value
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void *atomic_ptr_exchange(atomic_ptr_t *a, void *new_value);
 #else
 #define atomic_ptr_exchange(a, new_value) atomic_ptr_exchange_impl((a), (new_value))
@@ -433,7 +433,7 @@ PLATFORM_API void *atomic_ptr_exchange_impl(atomic_ptr_t *a, void *new_value);
  * @param new_value Int value to store
  * @return Previous int value
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API int atomic_exchange_int(atomic_t *a, int new_value);
 #else
 #define atomic_exchange_int(a, new_value) atomic_exchange_int_impl((a), (new_value))
@@ -445,7 +445,7 @@ PLATFORM_API int atomic_exchange_int_impl(atomic_t *a, int new_value);
 // Debug Hooks (called by _impl functions in debug builds)
 // ============================================================================
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void atomic_on_load(atomic_t *a);
 PLATFORM_API void atomic_on_store(atomic_t *a);
 PLATFORM_API void atomic_on_cas(atomic_t *a, bool success);
@@ -517,7 +517,7 @@ PLATFORM_API void atomic_ptr_on_exchange(atomic_ptr_t *a);
  * Note: Currently requires GCC/Clang constructor attribute. For other compilers,
  * use ATOMIC_REGISTER_AUTO(variable_name) separately.
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 #define ATOMIC_INIT_AUTO(...) = _atomic_init_auto(__VA_ARGS__)
 #else
 #define ATOMIC_INIT_AUTO(...) = {0}
@@ -528,7 +528,7 @@ PLATFORM_API void atomic_ptr_on_exchange(atomic_ptr_t *a);
  *
  * Same as ATOMIC_INIT_AUTO but for atomic_ptr_t.
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 #define ATOMIC_PTR_INIT_AUTO(...) = _atomic_ptr_init_auto(__VA_ARGS__)
 #else
 #define ATOMIC_PTR_INIT_AUTO(...) = {0}
@@ -554,7 +554,7 @@ PLATFORM_API void atomic_ptr_on_exchange(atomic_ptr_t *a);
 // Debug Initialization/Shutdown
 // ============================================================================
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void debug_atomic_init(void);
 PLATFORM_API void debug_atomic_shutdown(void);
 PLATFORM_API bool debug_atomic_is_initialized(void);

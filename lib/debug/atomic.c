@@ -29,7 +29,7 @@
 // Debug Initialization/Shutdown
 // ============================================================================
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 
 static _Atomic bool g_atomic_debug_initialized = false;
 

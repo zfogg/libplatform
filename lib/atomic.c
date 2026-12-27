@@ -163,7 +163,7 @@ uint64_t atomic_exchange_u64_impl(atomic_t *a, uint64_t new_value) {
 // Debug Build: Wrapper Functions with Hooks
 // ============================================================================
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 
 bool atomic_load_bool(atomic_t *a) {
   if (!a)

@@ -31,7 +31,7 @@
  */
 int mutex_init(mutex_t *mutex, const char *name) {
   InitializeCriticalSectionAndSpinCount(&mutex->impl, 4000);
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   mutex->last_lock_time_ns = 0;
   mutex->last_unlock_time_ns = 0;
   mutex->currently_held_by_key = 0;
@@ -94,12 +94,12 @@ int mutex_trylock_impl(mutex_t *mutex) {
  * @return 0 on success, error code on failure
  */
 int mutex_unlock_impl(mutex_t *mutex) {
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   uintptr_t owner = mutex->currently_held_by_key;
   bool recursive = mutex->impl.RecursionCount > 1;
 #endif
   mutex_on_unlock(mutex);
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
   if (recursive)
     mutex->currently_held_by_key = owner;
 #endif

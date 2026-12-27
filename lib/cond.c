@@ -26,7 +26,7 @@
 #include <stdio.h>
 #include <stdio.h>
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 
 /**
  * @brief Hook called when a thread waits on a condition variable

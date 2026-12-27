@@ -17,3 +17,18 @@
 
 // Compatibility for consumers of the original spelling.
 #define LIBPLATFORM_API PLATFORM_API
+
+// Generated ABI configuration frozen to how libplatform was built.
+// Falls back to NDEBUG only when headers are parsed outside a configured build.
+#if defined(__has_include)
+#  if __has_include(<libplatform/abi_config.h>)
+#    include <libplatform/abi_config.h>
+#  endif
+#endif
+#ifndef LIBPLATFORM_DEBUG_SYNC
+#  ifdef NDEBUG
+#    define LIBPLATFORM_DEBUG_SYNC 0
+#  else
+#    define LIBPLATFORM_DEBUG_SYNC 1
+#  endif
+#endif

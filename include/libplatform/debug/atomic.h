@@ -82,7 +82,7 @@ PLATFORM_API int debug_atomic_ptr_format_timing(const atomic_ptr_t *atomic, char
  * In release builds (NDEBUG), this is a no-op macro.
  * In debug builds, this initializes atomic operation tracking.
  */
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 PLATFORM_API void debug_atomic_init(void);
 
 /**

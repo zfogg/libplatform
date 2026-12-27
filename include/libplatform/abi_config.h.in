@@ -1,0 +1,10 @@
+#pragma once
+/**
+ * @file libplatform/abi_config.h
+ * @brief Generated ABI configuration frozen to the libplatform build.
+ *
+ * Public synchronization and atomic struct layouts and hook dispatch depend on
+ * LIBPLATFORM_DEBUG_SYNC rather than the consumer's NDEBUG macro so Debug
+ * consumers can safely link a Release SDK (and vice versa).
+ */
+#define LIBPLATFORM_DEBUG_SYNC @LIBPLATFORM_DEBUG_SYNC@

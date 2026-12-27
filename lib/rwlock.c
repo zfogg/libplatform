@@ -34,7 +34,7 @@
 #undef rwlock_on_unlock
 #endif
 
-#ifndef NDEBUG
+#if LIBPLATFORM_DEBUG_SYNC
 
 /**
  * @brief Hook called when a read lock is successfully acquired
