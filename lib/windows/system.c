@@ -25,13 +25,33 @@
 #pragma comment(lib, "crypt32.lib")
 
 const char *platform_getenv(const char *name) {
-  static _Thread_local char value[32768];
-  size_t required = 0;
-
-  if (!name || !name[0] || getenv_s(&required, NULL, 0, name) != 0 || required == 0 || required > sizeof(value)) {
+  if (!name || !name[0]) {
     return NULL;
   }
-  return getenv_s(&required, value, sizeof(value), name) == 0 ? value : NULL;
+
+  // Return a pointer directly into the CRT environment table so consecutive
+  // lookups for different variables do not overwrite each other, matching POSIX.
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+  const char *value = getenv(name);
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
+  return value;
 }
 
 int platform_open(const char *name, const char *pathname, int flags, ...) {

@@ -741,7 +741,7 @@ PLATFORM_API void config_file_list_destroy(config_file_list_t *list);
  * @return Pointer to home directory string (not allocated), or NULL if not found
  *
  * @note The returned pointer is managed by the system and should not be freed
- * @note The returned string is valid only until the next getenv() call
+ * @note The returned string remains valid until the next platform_get_home_dir() call or environment modification
  *
  * @ingroup platform
  */

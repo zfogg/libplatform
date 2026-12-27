@@ -106,7 +106,7 @@ FILE *platform_fopen_private_read(const char *path) {
 }
 
 const char *platform_getenv(const char *name) {
-  return name ? getenv(name) : NULL;
+  return (name && name[0]) ? getenv(name) : NULL;
 }
 
 int platform_open(const char *name, const char *pathname, int flags, ...) {
@@ -944,18 +944,17 @@ bool platform_is_binary_in_path(const char *bin_name) {
 #ifdef __linux__
 bool platform_get_executable_path(char *exe_path, size_t path_size) {
   if (!exe_path || path_size < 2) return false;
-  ssize_t len = readlink("/proc/self/exe", exe_path, path_size - 1);
-  if (len < 0 || (size_t)len >= path_size - 1) return false;
+  ssize_t len = readlink("/proc/self/exe", exe_path, path_size);
+  if (len <= 0 || (size_t)len >= path_size) return false;
   exe_path[len] = '\0';
   return true;
 }
 #elif defined(__APPLE__)
 bool platform_get_executable_path(char *exe_path, size_t path_size) {
-  if (!exe_path || path_size < 2 || path_size > UINT32_MAX) return false;
-  uint32_t length = (uint32_t)path_size;
-  if (_NSGetExecutablePath(exe_path, &length) != 0 || length >= path_size) return false;
-  exe_path[length] = '\0';
-  return true;
+  if (!exe_path || path_size < 2) return false;
+  uint32_t length = path_size > UINT32_MAX ? UINT32_MAX : (uint32_t)path_size;
+  if (_NSGetExecutablePath(exe_path, &length) != 0) return false;
+  return exe_path[0] != '\0';
 }
 #endif
 

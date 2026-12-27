@@ -342,11 +342,14 @@ PLATFORM_API int platform_register_signal_handlers(const platform_signal_handler
 /**
  * @brief Get an environment variable value
  * @param name Environment variable name
- * @return Pointer to value string (or NULL if not set), do not free
+ * @return Pointer to value string (or NULL if not set or name is NULL/empty), do not free
  *
- * Returns the value of the specified environment variable.
+ * Returns a pointer to the specified environment variable's value in the process
+ * environment. Consecutive lookups for different variables return independent
+ * pointers that remain valid until the process environment is modified (e.g. via
+ * platform_setenv() or platform_unsetenv()).
  *
- * @note The returned string may be a static buffer. Do not modify or free it.
+ * @note Do not modify or free the returned string.
  *
  * @ingroup platform_system
  */

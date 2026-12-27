@@ -202,17 +202,12 @@ static void _init_terminal_cache(void) {
   }
 
   // Detect unicode support
-  const char *lang = platform_getenv("LANG");
-  const char *lc_all = platform_getenv("LC_ALL");
-  const char *lc_ctype = platform_getenv("LC_CTYPE");
-
-  const char *check;
-  if (lc_all) {
-    check = lc_all;
-  } else if (lc_ctype) {
-    check = lc_ctype;
-  } else {
-    check = lang;
+  const char *check = platform_getenv("LC_ALL");
+  if (!check) {
+    check = platform_getenv("LC_CTYPE");
+  }
+  if (!check) {
+    check = platform_getenv("LANG");
   }
 
   if (check && (strstr(check, "UTF-8") != NULL || strstr(check, "utf8") != NULL)) {
@@ -532,21 +527,22 @@ int get_terminal_size(unsigned short int *width, unsigned short int *height) {
   // Check environment variables REGARDLESS of whether stdout is a TTY,
   // to support testing and piped/redirected output scenarios
   lines_env = platform_getenv("LINES");
-  cols_env = platform_getenv("COLUMNS");
-  if (lines_env && cols_env) {
-    uint32_t env_height = 0, env_width = 0;
-    // Parse height and width with safe range validation (1 to USHRT_MAX)
+  if (lines_env) {
     char *end_lines = NULL;
-    char *end_cols = NULL;
     unsigned long parsed_lines = strtoul(lines_env, &end_lines, 10);
-    unsigned long parsed_cols = strtoul(cols_env, &end_cols, 10);
-    if (end_lines != lines_env && *end_lines == '\0' && end_cols != cols_env && *end_cols == '\0' &&
-        parsed_lines >= 1 && parsed_lines <= USHRT_MAX && parsed_cols >= 1 && parsed_cols <= USHRT_MAX) {
-      env_height = (uint32_t)parsed_lines;
-      env_width = (uint32_t)parsed_cols;
-      *width = (unsigned short int)env_width;
-      *height = (unsigned short int)env_height;
-      return 0;
+    if (end_lines != lines_env && *end_lines == '\0' && parsed_lines >= 1 && parsed_lines <= USHRT_MAX) {
+      cols_env = platform_getenv("COLUMNS");
+      if (cols_env) {
+        char *end_cols = NULL;
+        unsigned long parsed_cols = strtoul(cols_env, &end_cols, 10);
+        if (end_cols != cols_env && *end_cols == '\0' && parsed_cols >= 1 && parsed_cols <= USHRT_MAX) {
+          uint32_t env_height = (uint32_t)parsed_lines;
+          uint32_t env_width = (uint32_t)parsed_cols;
+          *width = (unsigned short int)env_width;
+          *height = (unsigned short int)env_height;
+          return 0;
+        }
+      }
     }
   }
 
@@ -588,17 +584,13 @@ int get_terminal_size(unsigned short int *width, unsigned short int *height) {
 terminal_capabilities_t detect_terminal_capabilities(const terminal_options_t *options) {
   terminal_capabilities_t caps = {0};
 
-  // Get terminal type information
-  const char *term = platform_getenv("TERM");
-  const char *colorterm = platform_getenv("COLORTERM");
-
-  strncpy(caps.term_type, term ? term : "unknown", sizeof(caps.term_type));
-  strncpy(caps.colorterm, colorterm ? colorterm : "", sizeof(caps.colorterm));
-
-  // Detect color support level
+  // Detect color support level and store environment variables for debugging
   caps.color_level = TERM_COLOR_NONE;
   caps.color_count = 0;
 
+  const char *colorterm = platform_getenv("COLORTERM");
+  (void)platform_strncpy(caps.colorterm, sizeof(caps.colorterm), colorterm ? colorterm : "",
+                         sizeof(caps.colorterm) - 1);
   if (colorterm) {
     if (strstr(colorterm, "truecolor") || strstr(colorterm, "24bit")) {
       caps.color_level = TERM_COLOR_TRUECOLOR;
@@ -607,6 +599,9 @@ terminal_capabilities_t detect_terminal_capabilities(const terminal_options_t *o
     }
   }
 
+  const char *term = platform_getenv("TERM");
+  (void)platform_strncpy(caps.term_type, sizeof(caps.term_type), term ? term : "unknown",
+                         sizeof(caps.term_type) - 1);
   if (caps.color_level == TERM_COLOR_NONE && term) {
     if (strstr(term, "256color")) {
       caps.color_level = TERM_COLOR_256;
@@ -622,17 +617,12 @@ terminal_capabilities_t detect_terminal_capabilities(const terminal_options_t *o
 
   // Detect UTF-8 support from locale
   caps.utf8_support = false;
-  const char *lang = platform_getenv("LANG");
-  const char *lc_all = platform_getenv("LC_ALL");
-  const char *lc_ctype = platform_getenv("LC_CTYPE");
-
-  const char *check;
-  if (lc_all) {
-    check = lc_all;
-  } else if (lc_ctype) {
-    check = lc_ctype;
-  } else {
-    check = lang;
+  const char *check = platform_getenv("LC_ALL");
+  if (!check) {
+    check = platform_getenv("LC_CTYPE");
+  }
+  if (!check) {
+    check = platform_getenv("LANG");
   }
   if (check && (strstr(check, "UTF-8") || strstr(check, "utf8"))) {
     caps.utf8_support = true;

@@ -586,12 +586,19 @@ const char *platform_get_home_dir(void) {
   }
 
   // Fallback to HOMEDRIVE + HOMEPATH
-  static char home_buffer[MAX_PATH];
+  static _Thread_local char home_buffer[MAX_PATH];
   const char *homedrive = platform_getenv("HOMEDRIVE");
-  const char *homepath = platform_getenv("HOMEPATH");
-  if (homedrive && homepath) {
-    snprintf(home_buffer, sizeof(home_buffer), "%s%s", homedrive, homepath);
-    return home_buffer;
+  if (homedrive) {
+    char drive[MAX_PATH];
+    size_t drive_len = strlen(homedrive);
+    if (drive_len < sizeof(drive)) {
+      memcpy(drive, homedrive, drive_len + 1);
+      const char *homepath = platform_getenv("HOMEPATH");
+      if (homepath) {
+        snprintf(home_buffer, sizeof(home_buffer), "%s%s", drive, homepath);
+        return home_buffer;
+      }
+    }
   }
 
   return NULL;
@@ -862,15 +869,13 @@ int platform_path_normalize(const char *input, char *output, size_t output_size)
 // ============================================================================
 
 bool platform_get_executable_path(char *exe_path, size_t path_size) {
-  if (!exe_path || path_size == 0) {
+  if (!exe_path || path_size < 2) {
     return false;
   }
 
-  DWORD len = GetModuleFileNameA(NULL, exe_path, (DWORD)path_size);
-  if (len == 0) {
-    return false;
-  }
-  if (len >= path_size) {
+  DWORD cap = path_size > UINT32_MAX ? UINT32_MAX : (DWORD)path_size;
+  DWORD len = GetModuleFileNameA(NULL, exe_path, cap);
+  if (len == 0 || len >= cap) {
     return false;
   }
   return true;

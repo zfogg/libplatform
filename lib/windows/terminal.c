@@ -833,28 +833,27 @@ int get_terminal_size(unsigned short int *width, unsigned short int *height) {
   // Output is redirected (not a console) or failed to get console info
   (void)0;
   // Environment variable fallback
-  cols_env = platform_getenv("COLUMNS");
-  lines_env = platform_getenv("LINES");
-
   *width = 80;
   *height = 24;
 
-  if (cols_env && lines_env) {
-    env_width = 0;
-    env_height = 0;
-    // Parse width and height with safe range validation (1 to USHRT_MAX)
+  cols_env = platform_getenv("COLUMNS");
+  if (cols_env) {
     char *end_cols = NULL;
-    char *end_lines = NULL;
     unsigned long parsed_cols = strtoul(cols_env, &end_cols, 10);
-    unsigned long parsed_lines = strtoul(lines_env, &end_lines, 10);
-    if (*end_cols == '\0' && *end_lines == '\0' && parsed_cols > 0 && parsed_cols <= USHRT_MAX &&
-        parsed_lines > 0 && parsed_lines <= USHRT_MAX) {
-      env_width = (uint32_t)parsed_cols;
-      env_height = (uint32_t)parsed_lines;
-      *width = (unsigned short int)env_width;
-      *height = (unsigned short int)env_height;
-  (void)0;
-      return 0;
+    if (end_cols != cols_env && *end_cols == '\0' && parsed_cols > 0 && parsed_cols <= USHRT_MAX) {
+      lines_env = platform_getenv("LINES");
+      if (lines_env) {
+        char *end_lines = NULL;
+        unsigned long parsed_lines = strtoul(lines_env, &end_lines, 10);
+        if (end_lines != lines_env && *end_lines == '\0' && parsed_lines > 0 && parsed_lines <= USHRT_MAX) {
+          env_width = (uint32_t)parsed_cols;
+          env_height = (uint32_t)parsed_lines;
+          *width = (unsigned short int)env_width;
+          *height = (unsigned short int)env_height;
+          (void)0;
+          return 0;
+        }
+      }
     }
   }
   (void)0;
@@ -908,10 +907,8 @@ static terminal_color_mode_t detect_windows_color_support(void) {
     // Don't log here - avoid color changes during detection
     // Even if we can't get console mode, modern Windows terminals support ANSI colors
     // Check for Windows Terminal or other modern terminals
-    const char *wt_session = platform_getenv("WT_SESSION");
-    const char *conemu = platform_getenv("ConEmuPID");
-    const char *term_program = platform_getenv("TERM_PROGRAM");
-    if (wt_session || conemu || term_program || _isatty(_fileno(stdout))) {
+    if (platform_getenv("WT_SESSION") || platform_getenv("ConEmuPID") || platform_getenv("TERM_PROGRAM") ||
+        _isatty(_fileno(stdout))) {
       // Don't log here - avoid color changes during detection
       return TERM_COLOR_TRUECOLOR;
     }
@@ -928,9 +925,7 @@ static terminal_color_mode_t detect_windows_color_support(void) {
 
   // Even if SetConsoleMode fails, modern Windows terminals still support ANSI colors
   // Check for Windows Terminal or other modern terminals
-  const char *wt_session = platform_getenv("WT_SESSION");
-  const char *conemu = platform_getenv("ConEmuPID");
-  if (wt_session || conemu) {
+  if (platform_getenv("WT_SESSION") || platform_getenv("ConEmuPID")) {
     // Don't log here - avoid color changes during detection
     return TERM_COLOR_TRUECOLOR;
   }
@@ -1024,10 +1019,10 @@ terminal_capabilities_t detect_terminal_capabilities(const terminal_options_t *o
 
   // Store environment variables for debugging
   const char *term = platform_getenv("TERM");
-  const char *colorterm = platform_getenv("COLORTERM");
-
   (void)platform_strncpy(caps.term_type, sizeof(caps.term_type), term ? term : "windows-console",
                          sizeof(caps.term_type) - 1);
+
+  const char *colorterm = platform_getenv("COLORTERM");
   (void)platform_strncpy(caps.colorterm, sizeof(caps.colorterm), colorterm ? colorterm : "",
                          sizeof(caps.colorterm) - 1);
 
