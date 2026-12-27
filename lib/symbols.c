@@ -376,7 +376,7 @@ static const char *get_llvm_symbolizer_command(void) {
   }
 
   // Try to win the initialization race
-  if (!lifecycle_init(&g_llvm_symbolizer_lc, "llvm_symbolizer")) {
+  if (!lifecycle_init_once(&g_llvm_symbolizer_lc)) {
     // Lost race - wait for winner to complete
     while (!lifecycle_is_initialized(&g_llvm_symbolizer_lc)) {
       // Spin-wait
@@ -408,6 +408,7 @@ static const char *get_llvm_symbolizer_command(void) {
     }
 
     atomic_store(&g_llvm_symbolizer_available, available);
+    lifecycle_init_commit(&g_llvm_symbolizer_lc);
   }
 
 check_available:
@@ -430,7 +431,7 @@ static const char *get_addr2line_command(void) {
   }
 
   // Try to win the initialization race
-  if (!lifecycle_init(&g_addr2line_lc, "addr2line")) {
+  if (!lifecycle_init_once(&g_addr2line_lc)) {
     // Lost race - wait for winner to complete
     while (!lifecycle_is_initialized(&g_addr2line_lc)) {
       // Spin-wait
@@ -462,6 +463,7 @@ static const char *get_addr2line_command(void) {
     }
 
     atomic_store(&g_addr2line_available, available);
+    lifecycle_init_commit(&g_addr2line_lc);
   }
 
 check_available:
@@ -475,6 +477,17 @@ check_available:
   }
 
   return ADDR2LINE_BIN;
+}
+
+static void reset_symbolizer_commands(void) {
+  if (lifecycle_shutdown(&g_llvm_symbolizer_lc)) {
+    atomic_store(&g_llvm_symbolizer_available, false);
+    g_llvm_symbolizer_cmd[0] = '\0';
+  }
+  if (lifecycle_shutdown(&g_addr2line_lc)) {
+    atomic_store(&g_addr2line_available, false);
+    g_addr2line_cmd[0] = '\0';
+  }
 }
 
 static symbolizer_type_t detect_symbolizer(void) {
@@ -534,6 +547,7 @@ int symbol_cache_init(const char *executable_name, const char *const *library_na
 }
 
 void symbol_cache_destroy(void) {
+  reset_symbolizer_commands();
   if (!lifecycle_shutdown(&g_symbol_cache_lc)) {
     return;
   }

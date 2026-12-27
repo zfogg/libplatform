@@ -103,5 +103,32 @@ TEST_CASE("symbol_cache_resolve_batch falls back to addr2line using executable p
   REQUIRE(std::strstr(symbols[0], "source.c:42") != nullptr);
   REQUIRE(std::strstr(symbols[0], "resolved_fn()") != nullptr);
   symbol_cache_free_symbols(symbols);
+
+  // Destroying the symbol cache must also reset cached symbolizer tool discovery
+  // so subsequent runs in the same process pick up updated PATH / ADDR2LINE_PATH.
+  symbol_cache_destroy();
+  const std::string second_script = std::string(temp_dir) + "/addr2line_second";
+  FILE *fp2 = platform_fopen("addr2line-fixture-2", second_script.c_str(), "w");
+  REQUIRE(fp2 != nullptr);
+  const char *program2 =
+      "#!/bin/sh\n"
+      "for arg do\n"
+      "  case \"$arg\" in\n"
+      "    0x2222) printf 'reinitialized_fn\\n/tmp/project/second.c:99\\n';;\n"
+      "  esac\n"
+      "done\n";
+  REQUIRE(std::fwrite(program2, 1, std::strlen(program2), fp2) == std::strlen(program2));
+  REQUIRE(std::fclose(fp2) == 0);
+  REQUIRE(platform_chmod(second_script.c_str(), 0700) == 0);
+  REQUIRE(platform_setenv("ADDR2LINE_PATH", second_script.c_str()) == 0);
+
+  REQUIRE(symbol_cache_init_default() == 0);
+  void *second_addresses[] = {reinterpret_cast<void *>(0x2222)};
+  char **second_symbols = symbol_cache_resolve_batch(second_addresses, 1, nullptr);
+  REQUIRE(second_symbols != nullptr);
+  REQUIRE(second_symbols[0] != nullptr);
+  REQUIRE(std::strstr(second_symbols[0], "second.c:99") != nullptr);
+  REQUIRE(std::strstr(second_symbols[0], "reinitialized_fn()") != nullptr);
+  symbol_cache_free_symbols(second_symbols);
 }
 #endif
