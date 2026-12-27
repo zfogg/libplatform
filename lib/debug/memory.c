@@ -392,6 +392,13 @@ static struct {
 /* Initialize debug memory system once at startup */
 void debug_memory_ensure_init(void) {
   if (atomic_load_bool(&g_debug_mem_initialized)) {
+#ifndef NDEBUG
+    if (!g_mem.mutex.name || !strstr(g_mem.mutex.name, "debug_memory.")) {
+      g_mem.mutex.name =
+          named_register((uintptr_t)(const void *)&g_mem.mutex, "debug_memory",
+                         "mutex", "0x%tx", __FILE__, __LINE__, __func__, 0);
+    }
+#endif
     return;
   }
 

@@ -309,6 +309,8 @@ PLATFORM_API void debug_sync_print_state_delayed(uint64_t delay_ns);
 PLATFORM_API void debug_sync_print_backtrace_delayed(uint64_t delay_ns);
 PLATFORM_API void debug_sync_print(void);
 PLATFORM_API void debug_sync_poll(void);
+typedef void (*debug_sync_line_writer_fn)(const char *line, void *user_data);
+PLATFORM_API void debug_sync_set_line_writer(debug_sync_line_writer_fn writer, void *user_data);
 
 #ifdef __cplusplus
 }

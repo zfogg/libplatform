@@ -7,9 +7,8 @@
 #ifdef _WIN32
 
 #include <libplatform/cond.h>
+#include <libplatform/named.h>
 #ifdef LIBPLATFORM_STANDALONE
-#define NAMED_REGISTER_COND(m, n, x) (n)
-#define NAMED_UNREGISTER(m) ((void)0)
 #define mutex_stack_pop(...) ((void)0)
 #define mutex_stack_push_locked(...) ((void)0)
 #else
@@ -78,9 +77,15 @@ int cond_wait_impl(cond_t *cond, mutex_t *mutex) {
   // SleepConditionVariableCS atomically releases mutex before waiting, then re-acquires it
   // Track the release that SleepConditionVariableCS performs
   mutex_on_unlock(mutex);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_pop((uintptr_t)mutex);
+#endif
   BOOL result = SleepConditionVariableCS(&cond->impl, &mutex->impl, INFINITE);
   // Track the re-acquisition that SleepConditionVariableCS performs after signal
   mutex_on_lock(mutex);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_push_locked((uintptr_t)mutex, mutex->name);
+#endif
   return result ? 0 : -1;
 }
 
@@ -99,10 +104,16 @@ int cond_timedwait_impl(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns) {
   // SleepConditionVariableCS atomically releases mutex before waiting, then re-acquires it
   // Track the release that SleepConditionVariableCS performs
   mutex_on_unlock(mutex);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_pop((uintptr_t)mutex);
+#endif
   BOOL result = SleepConditionVariableCS(&cond->impl, &mutex->impl, timeout_ms);
   DWORD wait_error = result ? ERROR_SUCCESS : GetLastError();
   // Track the re-acquisition that SleepConditionVariableCS performs (whether signaled or timed out)
   mutex_on_lock(mutex);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_push_locked((uintptr_t)mutex, mutex->name);
+#endif
 
   if (!result) {
     DWORD err = wait_error;

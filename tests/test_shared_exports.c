@@ -1,13 +1,29 @@
 #include <libplatform/mutex.h>
 #include <libplatform/rwlock.h>
 #include <libplatform/cond.h>
+#include <libplatform/debug/backtrace.h>
 #include <libplatform/debug/sync.h>
 #include <string.h>
 #ifndef _WIN32
 #include "../lib/posix/terminal.h"
 #endif
 
+static void noop_line_writer(const char *line, void *user_data) {
+  (void)line;
+  (void)user_data;
+}
+
+static const char *noop_color_fn(backtrace_color_t color, const char *text) {
+  (void)color;
+  return text;
+}
+
 int main(void) {
+  platform_mutex_stack_set_callbacks(NULL);
+  debug_sync_set_line_writer(noop_line_writer, NULL);
+  debug_sync_set_line_writer(NULL, NULL);
+  backtrace_set_color_fn(noop_color_fn);
+  backtrace_set_color_fn(NULL);
 #if LIBPLATFORM_DEBUG_SYNC
   char buffer[8];
   if (mutex_format_state(NULL, buffer, sizeof(buffer)) != 0 ||

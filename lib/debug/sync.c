@@ -474,6 +474,23 @@ static void debug_sync_print_lock_stacks(sync_buffer_t *buf) {
 // Public API Implementation (Debug builds only)
 // ============================================================================
 
+static debug_sync_line_writer_fn g_sync_line_writer;
+static void *g_sync_line_writer_data;
+
+static void debug_sync_emit_line(const char *line) {
+  if (!line)
+    return;
+  if (g_sync_line_writer)
+    g_sync_line_writer(line, g_sync_line_writer_data);
+  else
+    fprintf(stderr, "%s\n", line);
+}
+
+void debug_sync_set_line_writer(debug_sync_line_writer_fn writer, void *user_data) {
+  g_sync_line_writer = writer;
+  g_sync_line_writer_data = user_data;
+}
+
 void debug_sync_print_state(void) {
 // Use a single large buffer for all sync state output
 #define SYNC_BUFFER_SIZE 65536 // Increased from 8192 to handle many syncs
@@ -496,23 +513,32 @@ void debug_sync_print_state(void) {
   complete &= named_registry_for_each(atomic_ptr_iter_callback, &buf, &completed) == 0 && completed;
 
   if (!complete)
+    debug_sync_emit_line("SYNC_STATE: registry snapshot incomplete; some entries could not be collected");
 
   // Print lock stacks for deadlock analysis
   debug_sync_print_lock_stacks(&buf);
-  if (buf.truncated)
+  if (buf.truncated) {
+    char msg[128];
+    snprintf(msg, sizeof(msg), "SYNC_STATE: output truncated at %zu bytes", buf.buffer_size - 1);
+    debug_sync_emit_line(msg);
+  }
 
   // Log everything in one call
   if (buf.offset > 0) {
     // Emit bounded lines so the logger does not truncate a large registry report.
+    debug_sync_emit_line("SYNC_STATE:");
     char *line = buf.buffer;
     while (*line) {
       char *end = strchr(line, '\n');
       if (end)
         *end = '\0';
+      debug_sync_emit_line(line);
       if (!end)
         break;
       line = end + 1;
     }
+  } else {
+    debug_sync_emit_line("SYNC_STATE: (empty)");
   }
 
   free(buffer);
@@ -632,6 +658,11 @@ bool debug_sync_is_initialized(void) {
 // ============================================================================
 
 #if !LIBPLATFORM_DEBUG_SYNC
+
+void debug_sync_set_line_writer(debug_sync_line_writer_fn writer, void *user_data) {
+  (void)writer;
+  (void)user_data;
+}
 
 void debug_sync_print_state(void) {
   // No-op in release builds

@@ -22,6 +22,19 @@ TEST_CASE("symbol API supports configured and explicit modules") {
   symbol_cache_set_project_modules(nullptr, nullptr);
 }
 
+TEST_CASE("symbol_module_is_project matches versioned shared library SONAMEs") {
+  const char *libraries[] = {"libexample", nullptr};
+  REQUIRE(symbol_module_is_project("libexample.so", "example", libraries));
+  REQUIRE(symbol_module_is_project("libexample.so.1", "example", libraries));
+  REQUIRE(symbol_module_is_project("/usr/lib/libexample.so.0.17.49", "example", libraries));
+  REQUIRE(symbol_module_is_project("libexample.dylib", "example", libraries));
+  REQUIRE(symbol_module_is_project("libexample.0.dylib", "example", libraries));
+  REQUIRE(symbol_module_is_project("/usr/local/lib/libexample.1.2.3.dylib", "example", libraries));
+  REQUIRE_FALSE(symbol_module_is_project("libexample.so.", "example", libraries));
+  REQUIRE_FALSE(symbol_module_is_project("libexample.foo.dylib", "example", libraries));
+  REQUIRE_FALSE(symbol_module_is_project("libother.so.1", "example", libraries));
+}
+
 #ifndef _WIN32
 TEST_CASE("symbol_cache_resolve_batch falls back to addr2line using executable path") {
   struct SavedEnv {

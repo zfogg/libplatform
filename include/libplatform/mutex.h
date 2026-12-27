@@ -123,6 +123,22 @@ PLATFORM_API int mutex_init(mutex_t *mutex, const char *name);
  */
 PLATFORM_API int mutex_destroy(mutex_t *mutex);
 
+typedef struct {
+  void (*push_pending)(uintptr_t mutex_key, const char *mutex_name);
+  void (*push_locked)(uintptr_t mutex_key, const char *mutex_name);
+  void (*mark_locked)(uintptr_t mutex_key);
+  void (*pop)(uintptr_t mutex_key);
+} platform_mutex_stack_callbacks_t;
+
+PLATFORM_API void
+platform_mutex_stack_set_callbacks(const platform_mutex_stack_callbacks_t *callbacks);
+#if LIBPLATFORM_DEBUG_SYNC
+PLATFORM_API void platform_mutex_stack_push_pending(uintptr_t mutex_key, const char *mutex_name);
+PLATFORM_API void platform_mutex_stack_push_locked(uintptr_t mutex_key, const char *mutex_name);
+PLATFORM_API void platform_mutex_stack_mark_locked(uintptr_t mutex_key);
+PLATFORM_API void platform_mutex_stack_pop(uintptr_t mutex_key);
+#endif
+
 /**
  * @brief Hook called when a mutex is successfully locked
  * @param mutex Pointer to the mutex that was locked

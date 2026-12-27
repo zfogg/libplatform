@@ -101,6 +101,9 @@ static named_registry_t g_named_registry = {
     .entries_lock = {0},
     .lifecycle = LIFECYCLE_INIT,
 };
+static tls_key_t g_metadata_tls;
+static bool g_metadata_tls_ready = false;
+static _Atomic uint64_t g_metadata_revision = 1;
 
 // Writers publish a revision while holding entries_lock. Readers only load it;
 // their snapshots own all display strings and never retain object pointers.
@@ -142,8 +145,78 @@ static bool metadata_copy_entry(const named_entry_t *entry, named_metadata_t *ou
   return true;
 }
 
+static _Thread_local named_metadata_cache_t *g_thread_metadata;
+
+static void metadata_cache_destroy(void *data) {
+  named_metadata_cache_t *cache = data;
+  if (cache) {
+    if (g_thread_metadata == cache)
+      g_thread_metadata = NULL;
+    UNTRACKED_FREE(cache->entries);
+    UNTRACKED_FREE(cache);
+  }
+}
+
 static named_metadata_cache_t *metadata_snapshot(void) {
-  return NULL;
+  if (!g_metadata_tls_ready ||
+      !lifecycle_is_initialized(&g_named_registry.lifecycle))
+    return NULL;
+  named_metadata_cache_t *cache = g_thread_metadata;
+  if (cache && cache->revision == atomic_load(&g_metadata_revision))
+    return cache;
+  if (!cache) {
+    cache = UNTRACKED_MALLOC(sizeof(*cache), named_metadata_cache_t *);
+    if (!cache)
+      return NULL;
+    memset(cache, 0, sizeof(*cache));
+    if (platform_tls_set(g_metadata_tls, cache) != 0) {
+      metadata_cache_destroy(cache);
+      return NULL;
+    }
+    g_thread_metadata = cache;
+  }
+  bool acquired = false;
+  if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) != 0 ||
+      !acquired)
+    return NULL;
+  size_t required = HASH_COUNT(g_named_registry.entries);
+  rwlock_rdunlock(&g_named_registry.entries_lock);
+  if (required > cache->capacity) {
+    if (required > SIZE_MAX / sizeof(*cache->entries))
+      return NULL;
+    named_metadata_entry_t *entries =
+        UNTRACKED_MALLOC(required * sizeof(*entries), named_metadata_entry_t *);
+    if (!entries)
+      return NULL;
+    UNTRACKED_FREE(cache->entries);
+    cache->entries = entries;
+    cache->capacity = required;
+  }
+  if (rwlock_tryrdlock(&g_named_registry.entries_lock, &acquired) != 0 ||
+      !acquired)
+    return NULL;
+  if (HASH_COUNT(g_named_registry.entries) > cache->capacity) {
+    rwlock_rdunlock(&g_named_registry.entries_lock);
+    return NULL;
+  }
+  cache->count = 0;
+  for (named_entry_t *entry = g_named_registry.entries; entry;
+       entry = entry->hh.next) {
+    named_entry_t *latest = NULL;
+    HASH_FIND(hh, g_named_registry.entries, &entry->key, sizeof(entry->key),
+              latest);
+    if (latest != entry)
+      continue;
+    named_metadata_entry_t *copy = &cache->entries[cache->count++];
+    copy->key = entry->key;
+    copy->valid = metadata_copy_entry(entry, &copy->metadata);
+  }
+  cache->revision = atomic_load(&g_metadata_revision);
+  rwlock_rdunlock(&g_named_registry.entries_lock);
+  if (cache->count > 1)
+    qsort(cache->entries, cache->count, sizeof(*cache->entries),
+          metadata_compare);
+  return cache;
 }
 
 bool named_metadata_copy(uintptr_t key, named_metadata_t *output) {
@@ -188,7 +261,16 @@ int named_init(void) {
     return 0; // Continue even if rwlock init fails
   }
 
+  g_metadata_tls_ready =
+      platform_tls_key_create(&g_metadata_tls, metadata_cache_destroy) == 0;
+  atomic_fetch_add(&g_metadata_revision, 1);
   lifecycle_init_commit(&g_named_registry.lifecycle);
+#ifndef NDEBUG
+  g_named_registry.entries_lock.name =
+      named_register((uintptr_t)(const void *)&g_named_registry.entries_lock,
+                     "named_registry_lock", "rwlock", "0x%tx", __FILE__,
+                     __LINE__, __func__, 0);
+#endif
   return 0;
 }
 
@@ -210,8 +292,16 @@ void named_destroy(void) {
     free(entry);
   }
   g_named_registry.entries_lock.name = NULL;
+  atomic_fetch_add(&g_metadata_revision, 1);
   rwlock_wrunlock(&g_named_registry.entries_lock);
   rwlock_destroy(&g_named_registry.entries_lock);
+  if (g_metadata_tls_ready) {
+    void *cache = g_thread_metadata;
+    platform_tls_set(g_metadata_tls, NULL);
+    metadata_cache_destroy(cache);
+    platform_tls_key_delete(g_metadata_tls);
+    g_metadata_tls_ready = false;
+  }
 }
 
 /**
@@ -318,6 +408,7 @@ const char *named_register(uintptr_t key, const char *base_name, const char *typ
   log_dev("[NAMED_REGISTER_LOCK_1] About to acquire entries_lock for key=%p type=%s", (void *)key, type);
   rwlock_wrlock(&g_named_registry.entries_lock);
   HASH_ADD(hh, g_named_registry.entries, key, sizeof(uintptr_t), entry);
+  atomic_fetch_add(&g_metadata_revision, 1);
   rwlock_wrunlock(&g_named_registry.entries_lock);
   log_dev("[NAMED_REGISTER_LOCK_4] ✅ Released entries_lock");
 
@@ -360,6 +451,7 @@ const char *named_register_fmt(uintptr_t key, const char *type, const char *form
   // Only hold lock for the hash table operation
   rwlock_wrlock(&g_named_registry.entries_lock);
   HASH_ADD(hh, g_named_registry.entries, key, sizeof(uintptr_t), entry);
+  atomic_fetch_add(&g_metadata_revision, 1);
   rwlock_wrunlock(&g_named_registry.entries_lock);
 
   return entry->name;
@@ -389,6 +481,7 @@ void named_unregister(uintptr_t key) {
     free(entry);
     HASH_FIND(hh, g_named_registry.entries, &key, sizeof(uintptr_t), entry);
   }
+  atomic_fetch_add(&g_metadata_revision, 1);
   rwlock_wrunlock(&g_named_registry.entries_lock);
 }
 
@@ -408,6 +501,7 @@ const char *named_update_name(uintptr_t key, const char *new_base_name) {
   if (entry) {
     UNTRACKED_FREE(entry->name);
     entry->name = replacement;
+    atomic_fetch_add(&g_metadata_revision, 1);
     result = replacement;
   } else {
     UNTRACKED_FREE(replacement);
@@ -689,6 +783,7 @@ const char *named_register_fd(int fd, const char *name, const char *file, int li
   // Only hold lock for the hash table operation
   rwlock_wrlock(&g_named_registry.entries_lock);
   HASH_ADD(hh, g_named_registry.entries, key, sizeof(uintptr_t), entry);
+  atomic_fetch_add(&g_metadata_revision, 1);
   rwlock_wrunlock(&g_named_registry.entries_lock);
 
   return entry->name;
@@ -753,6 +848,7 @@ const char *named_register_packet_type(int pkt_type, const char *file, int line,
   // Only hold lock for the hash table operation
   rwlock_wrlock(&g_named_registry.entries_lock);
   HASH_ADD(hh, g_named_registry.entries, key, sizeof(uintptr_t), entry);
+  atomic_fetch_add(&g_metadata_revision, 1);
   rwlock_wrunlock(&g_named_registry.entries_lock);
 
   return entry->name;

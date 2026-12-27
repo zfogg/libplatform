@@ -21,8 +21,38 @@
 #include <libplatform/time.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
+
+static platform_mutex_stack_callbacks_t g_mutex_stack_callbacks;
+
+void platform_mutex_stack_set_callbacks(const platform_mutex_stack_callbacks_t *callbacks) {
+  if (callbacks)
+    g_mutex_stack_callbacks = *callbacks;
+  else
+    memset(&g_mutex_stack_callbacks, 0, sizeof(g_mutex_stack_callbacks));
+}
 
 #if LIBPLATFORM_DEBUG_SYNC
+
+void platform_mutex_stack_push_pending(uintptr_t mutex_key, const char *mutex_name) {
+  if (g_mutex_stack_callbacks.push_pending)
+    g_mutex_stack_callbacks.push_pending(mutex_key, mutex_name);
+}
+
+void platform_mutex_stack_push_locked(uintptr_t mutex_key, const char *mutex_name) {
+  if (g_mutex_stack_callbacks.push_locked)
+    g_mutex_stack_callbacks.push_locked(mutex_key, mutex_name);
+}
+
+void platform_mutex_stack_mark_locked(uintptr_t mutex_key) {
+  if (g_mutex_stack_callbacks.mark_locked)
+    g_mutex_stack_callbacks.mark_locked(mutex_key);
+}
+
+void platform_mutex_stack_pop(uintptr_t mutex_key) {
+  if (g_mutex_stack_callbacks.pop)
+    g_mutex_stack_callbacks.pop(mutex_key);
+}
 
 /**
  * @brief Hook called when a mutex is successfully locked

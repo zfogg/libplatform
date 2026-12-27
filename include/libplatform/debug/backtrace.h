@@ -147,6 +147,23 @@ typedef struct {
   char colored[DEBUG_BACKTRACE_COLORED_BUFFER_SIZE];
   char plain[DEBUG_BACKTRACE_PLAIN_BUFFER_SIZE];
 } backtrace_text_t;
+
+typedef enum {
+  BACKTRACE_COLOR_RESET = 0,
+  BACKTRACE_COLOR_DEV = 1,
+  BACKTRACE_COLOR_DEBUG = 2,
+  BACKTRACE_COLOR_ERROR = 3,
+  BACKTRACE_COLOR_FATAL = 4,
+  BACKTRACE_COLOR_GREY = 5,
+} backtrace_color_t;
+
+typedef const char *(*backtrace_color_fn_t)(backtrace_color_t color, const char *text);
+
+/**
+ * @brief Register an optional callback to colorize formatted backtrace tokens.
+ */
+PLATFORM_API void backtrace_set_color_fn(backtrace_color_fn_t fn);
+
 PLATFORM_API void backtrace_format_styled(backtrace_text_t *text, const char *label, const backtrace_t *bt, int skip_frames,
                              int max_frames, backtrace_frame_filter_t filter);
 

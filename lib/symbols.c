@@ -126,18 +126,37 @@ static bool symbol_name_matches(const char *module_name, const char *configured_
 
   const char *extensions[] = {".dll", ".lib", ".dylib", ".so"};
   size_t configured_length = strlen(configured_without_lib);
+  size_t module_length = strlen(module_without_lib);
+  bool prefix_matches = module_length > configured_length;
+  for (size_t j = 0; prefix_matches && j < configured_length; ++j) {
+    if (tolower((unsigned char)module_without_lib[j]) != tolower((unsigned char)configured_without_lib[j])) {
+      prefix_matches = false;
+    }
+  }
+  if (!prefix_matches)
+    return false;
+
+  const char *suffix = module_without_lib + configured_length;
   for (size_t i = 0; i < sizeof(extensions) / sizeof(extensions[0]); ++i) {
-    size_t extension_length = strlen(extensions[i]);
-    if (strlen(module_without_lib) == configured_length + extension_length &&
-        ascii_case_equal(module_without_lib + configured_length, extensions[i])) {
-      bool prefix_matches = true;
-      for (size_t j = 0; j < configured_length; ++j) {
-        if (tolower((unsigned char)module_without_lib[j]) != tolower((unsigned char)configured_without_lib[j])) {
-          prefix_matches = false;
+    if (ascii_case_equal(suffix, extensions[i]))
+      return true;
+  }
+  if (strncmp(suffix, ".so.", 4) == 0 && suffix[4] != '\0')
+    return true;
+  if (suffix[0] == '.') {
+    const char *dylib = ".dylib";
+    size_t suffix_length = strlen(suffix);
+    size_t dylib_length = strlen(dylib);
+    if (suffix_length > dylib_length + 1 &&
+        ascii_case_equal(suffix + suffix_length - dylib_length, dylib)) {
+      bool version_only = true;
+      for (const char *p = suffix + 1; p < suffix + suffix_length - dylib_length; ++p) {
+        if ((*p < '0' || *p > '9') && *p != '.') {
+          version_only = false;
           break;
         }
       }
-      if (prefix_matches)
+      if (version_only)
         return true;
     }
   }
@@ -941,7 +960,7 @@ static char **run_addr2line_batch(void *const *buffer, int size, const char *con
 
   // SECURITY: Validate executable path to prevent command injection
   // Paths from system APIs should be safe, but validate to be thorough
-  if (!validate_shell_safe(exe_path, ".-/\\:")) {
+  if (!validate_shell_safe(exe_path, ".-/\\:_")) {
     (void)0;
     return NULL;
   }

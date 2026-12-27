@@ -79,6 +79,16 @@ void backtrace_t_free(backtrace_t *bt) {
   bt->tried_symbolize = false;
 }
 
+static backtrace_color_fn_t g_backtrace_color_fn = NULL;
+
+void backtrace_set_color_fn(backtrace_color_fn_t fn) {
+  g_backtrace_color_fn = fn;
+}
+
+static const char *backtrace_colorize(backtrace_color_t color, const char *text) {
+  return (g_backtrace_color_fn && text) ? g_backtrace_color_fn(color, text) : text;
+}
+
 void backtrace_format_styled(backtrace_text_t *text, const char *label, const backtrace_t *bt, int skip_frames,
                              int max_frames, backtrace_frame_filter_t filter) {
   if (!text)
@@ -126,7 +136,7 @@ void backtrace_format_styled(backtrace_text_t *text, const char *label, const ba
     snprintf(frame_num_str, sizeof(frame_num_str), "%d", frame_num);
 
     // Get colored frame number - copy to temp buffer to avoid rotating buffer issues
-    const char *colored_num_ptr = frame_num_str;
+    const char *colored_num_ptr = backtrace_colorize(BACKTRACE_COLOR_ERROR, frame_num_str);
     char colored_num_buf[DEBUG_BACKTRACE_COLORED_NUM_BUFFER_SIZE];
     (void)platform_strncpy(colored_num_buf, sizeof(colored_num_buf), colored_num_ptr, sizeof(colored_num_buf) - 1);
 
@@ -151,7 +161,7 @@ void backtrace_format_styled(backtrace_text_t *text, const char *label, const ba
         size_t bin_copy_len = (size_t)bin_len < sizeof(bin_name) - 1 ? (size_t)bin_len : sizeof(bin_name) - 1;
         memcpy(bin_name, s, bin_copy_len);
         bin_name[bin_copy_len] = '\0';
-        const char *colored_bin_ptr = bin_name;
+        const char *colored_bin_ptr = backtrace_colorize(BACKTRACE_COLOR_RESET, bin_name);
         char colored_bin_buf[DEBUG_BACKTRACE_COLORED_BIN_BUFFER_SIZE];
         (void)platform_strncpy(colored_bin_buf, sizeof(colored_bin_buf), colored_bin_ptr, sizeof(colored_bin_buf) - 1);
         colored_sym_offset += snprintf(colored_symbol + colored_sym_offset,
@@ -190,7 +200,7 @@ void backtrace_format_styled(backtrace_text_t *text, const char *label, const ba
       memcpy(desc_content, paren_start + 1, desc_copy_len);
       desc_content[desc_copy_len] = '\0';
 
-      const char *colored_desc_ptr = desc_content;
+      const char *colored_desc_ptr = backtrace_colorize(BACKTRACE_COLOR_ERROR, desc_content);
       char colored_desc_buf[DEBUG_BACKTRACE_COLORED_DESC_BUFFER_SIZE];
       (void)platform_strncpy(colored_desc_buf, sizeof(colored_desc_buf), colored_desc_ptr, sizeof(colored_desc_buf) - 1);
       colored_sym_offset += snprintf(colored_symbol + colored_sym_offset,
@@ -211,12 +221,12 @@ void backtrace_format_styled(backtrace_text_t *text, const char *label, const ba
         memcpy(filename, file_start, filename_copy_len);
         filename[filename_copy_len] = '\0';
 
-        const char *colored_file_ptr = filename;
+        const char *colored_file_ptr = backtrace_colorize(BACKTRACE_COLOR_DEBUG, filename);
         char colored_file_buf[DEBUG_BACKTRACE_COLORED_FILE_BUFFER_SIZE];
         (void)platform_strncpy(colored_file_buf, sizeof(colored_file_buf), colored_file_ptr, sizeof(colored_file_buf) - 1);
 
         const char *line_num = file_colon + 1;
-        const char *colored_line_ptr = line_num;
+        const char *colored_line_ptr = backtrace_colorize(BACKTRACE_COLOR_GREY, line_num);
         char colored_line_buf[DEBUG_BACKTRACE_COLORED_LINE_BUFFER_SIZE];
         (void)platform_strncpy(colored_line_buf, sizeof(colored_line_buf), colored_line_ptr, sizeof(colored_line_buf) - 1);
 
@@ -232,7 +242,7 @@ void backtrace_format_styled(backtrace_text_t *text, const char *label, const ba
       memcpy(func_name, s, func_copy_len);
       func_name[func_copy_len] = '\0';
 
-      const char *colored_func_ptr = func_name;
+      const char *colored_func_ptr = backtrace_colorize(BACKTRACE_COLOR_DEV, func_name);
       char colored_func_buf[DEBUG_BACKTRACE_COLORED_FUNC_BUFFER_SIZE];
       (void)platform_strncpy(colored_func_buf, sizeof(colored_func_buf), colored_func_ptr, sizeof(colored_func_buf) - 1);
       colored_sym_offset += snprintf(colored_symbol + colored_sym_offset,
@@ -268,12 +278,12 @@ void backtrace_format_styled(backtrace_text_t *text, const char *label, const ba
             memcpy(filename, file_start, filename_copy_len);
             filename[filename_copy_len] = '\0';
 
-            const char *colored_file_ptr = filename;
+            const char *colored_file_ptr = backtrace_colorize(BACKTRACE_COLOR_DEBUG, filename);
             char colored_file_buf[DEBUG_BACKTRACE_COLORED_FILE_BUFFER_SIZE];
             (void)platform_strncpy(colored_file_buf, sizeof(colored_file_buf), colored_file_ptr, sizeof(colored_file_buf) - 1);
 
             const char *line_num = colon_pos + 1;
-            const char *colored_line_ptr = line_num;
+            const char *colored_line_ptr = backtrace_colorize(BACKTRACE_COLOR_GREY, line_num);
             char colored_line_buf[DEBUG_BACKTRACE_COLORED_LINE_BUFFER_SIZE];
             (void)platform_strncpy(colored_line_buf, sizeof(colored_line_buf), colored_line_ptr, sizeof(colored_line_buf) - 1);
 
@@ -287,7 +297,7 @@ void backtrace_format_styled(backtrace_text_t *text, const char *label, const ba
       }
     } else {
       // No parens, likely a hex address - color with FATAL
-      const char *colored_addr_ptr = s;
+      const char *colored_addr_ptr = backtrace_colorize(BACKTRACE_COLOR_FATAL, s);
       char colored_addr_buf[DEBUG_BACKTRACE_COLORED_ADDR_BUFFER_SIZE];
       (void)platform_strncpy(colored_addr_buf, sizeof(colored_addr_buf), colored_addr_ptr, sizeof(colored_addr_buf) - 1);
       colored_sym_offset += snprintf(colored_symbol + colored_sym_offset,
@@ -295,7 +305,7 @@ void backtrace_format_styled(backtrace_text_t *text, const char *label, const ba
     }
 
     if (external_source && has_source_path) {
-      const char *colored_external_ptr = "external code";
+      const char *colored_external_ptr = backtrace_colorize(BACKTRACE_COLOR_GREY, "(external code)");
       char colored_external_buf[DEBUG_BACKTRACE_COLORED_EXTERNAL_BUFFER_SIZE];
       (void)platform_strncpy(colored_external_buf, sizeof(colored_external_buf), colored_external_ptr, sizeof(colored_external_buf) - 1);
       colored_sym_offset +=
@@ -408,6 +418,10 @@ void backtrace_symbolize(backtrace_t *bt, const char *const *owned_dirs) {
 void backtrace_t_free(backtrace_t *bt) {
   (void)bt;
   // No-op in release builds
+}
+
+void backtrace_set_color_fn(backtrace_color_fn_t fn) {
+  (void)fn;
 }
 
 void backtrace_format_styled(backtrace_text_t *text, const char *label, const backtrace_t *bt, int skip_frames,

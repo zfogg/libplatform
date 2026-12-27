@@ -7,9 +7,8 @@
 #ifdef _WIN32
 
 #include <libplatform/mutex.h>
+#include <libplatform/named.h>
 #ifdef LIBPLATFORM_STANDALONE
-#define NAMED_REGISTER_MUTEX(m, n, x) (n)
-#define NAMED_UNREGISTER(m) ((void)0)
 #define mutex_stack_push_pending(...) ((void)0)
 #define mutex_stack_mark_locked(...) ((void)0)
 #define mutex_stack_push_locked(...) ((void)0)
@@ -69,8 +68,17 @@ int mutex_lock_impl(mutex_t *mutex) {
   }
   // Recursive acquisitions succeed immediately; never report them as waits.
   if (TryEnterCriticalSection(&mutex->impl)) {
+#if LIBPLATFORM_DEBUG_SYNC
+    platform_mutex_stack_push_locked((uintptr_t)mutex, mutex->name);
+#endif
   } else {
+#if LIBPLATFORM_DEBUG_SYNC
+    platform_mutex_stack_push_pending((uintptr_t)mutex, mutex->name);
+#endif
     EnterCriticalSection(&mutex->impl);
+#if LIBPLATFORM_DEBUG_SYNC
+    platform_mutex_stack_mark_locked((uintptr_t)mutex);
+#endif
   }
   mutex_on_lock(mutex);
   return 0;
@@ -83,7 +91,11 @@ int mutex_lock_impl(mutex_t *mutex) {
  */
 int mutex_trylock_impl(mutex_t *mutex) {
   BOOL success = TryEnterCriticalSection(&mutex->impl);
-  if (success)
+  if (success) {
+#if LIBPLATFORM_DEBUG_SYNC
+    platform_mutex_stack_push_locked((uintptr_t)mutex, mutex->name);
+#endif
+  }
   mutex_on_trylock(mutex, success ? true : false);
   return success ? 0 : 16; // EBUSY = 16
 }
@@ -104,6 +116,9 @@ int mutex_unlock_impl(mutex_t *mutex) {
     mutex->currently_held_by_key = owner;
 #endif
   LeaveCriticalSection(&mutex->impl);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_pop((uintptr_t)mutex);
+#endif
   return 0;
 }
 

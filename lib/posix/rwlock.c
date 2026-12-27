@@ -7,6 +7,7 @@
 #ifndef _WIN32
 
 #include <libplatform/rwlock.h>
+#include <libplatform/named.h>
 #include <pthread.h>
 #include <errno.h>
 
@@ -33,7 +34,7 @@ int rwlock_init(rwlock_t *lock, const char *name) {
 #endif
   int err = pthread_rwlock_init(&lock->impl, NULL);
   if (err == 0) {
-lock->name = name;
+    lock->name = NAMED_REGISTER_RWLOCK(lock, name, NULL);
   }
   return err;
 }
@@ -48,6 +49,7 @@ int rwlock_destroy_impl(rwlock_t *lock) {
 }
 
 int rwlock_destroy(rwlock_t *lock) {
+  NAMED_UNREGISTER(lock);
   return rwlock_destroy_impl(lock);
 }
 

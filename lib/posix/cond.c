@@ -1,7 +1,6 @@
 #include <libplatform/cond.h>
+#include <libplatform/named.h>
 #ifdef LIBPLATFORM_STANDALONE
-#define NAMED_REGISTER_COND(m, n, x) (n)
-#define NAMED_UNREGISTER(m) ((void)0)
 #define mutex_stack_pop(...) ((void)0)
 #define mutex_stack_push_locked(...) ((void)0)
 #else
@@ -76,8 +75,14 @@ int cond_destroy(cond_t *cond) {
  */
 int cond_wait_impl(cond_t *cond, mutex_t *mutex) {
   mutex_on_unlock(mutex);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_pop((uintptr_t)mutex);
+#endif
   int result = pthread_cond_wait(&cond->impl, &mutex->impl);
   mutex_on_lock(mutex);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_push_locked((uintptr_t)mutex, mutex->name);
+#endif
   return result;
 }
 
@@ -97,8 +102,14 @@ int cond_timedwait_impl(cond_t *cond, mutex_t *mutex, uint64_t timeout_ns) {
   uint64_t deadline_ns = (UINT64_MAX - now_ns < timeout_ns) ? UINT64_MAX : now_ns + timeout_ns;
   time_ns_to_timespec(deadline_ns, &ts);
   mutex_on_unlock(mutex);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_pop((uintptr_t)mutex);
+#endif
   int result = pthread_cond_timedwait(&cond->impl, &mutex->impl, &ts);
   mutex_on_lock(mutex);
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_push_locked((uintptr_t)mutex, mutex->name);
+#endif
 
   return result;
 }

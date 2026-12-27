@@ -7,9 +7,8 @@
 #ifndef _WIN32
 
 #include <libplatform/mutex.h>
+#include <libplatform/named.h>
 #ifdef LIBPLATFORM_STANDALONE
-#define NAMED_REGISTER_MUTEX(m, n, x) (n)
-#define NAMED_UNREGISTER(m) ((void)0)
 #define mutex_stack_push_pending(...) ((void)0)
 #define mutex_stack_mark_locked(...) ((void)0)
 #define mutex_stack_pop(...) ((void)0)
@@ -62,13 +61,22 @@ int mutex_destroy(mutex_t *mutex) {
  */
 int mutex_lock_impl(mutex_t *mutex) {
   // Track lock attempt on stack
+#if LIBPLATFORM_DEBUG_SYNC
+  platform_mutex_stack_push_pending((uintptr_t)mutex, mutex->name);
+#endif
 
   int err = pthread_mutex_lock(&mutex->impl);
   if (err == 0) {
     // Mark as successfully locked
+#if LIBPLATFORM_DEBUG_SYNC
+    platform_mutex_stack_mark_locked((uintptr_t)mutex);
+#endif
     mutex_on_lock(mutex);
   } else {
     // Lock failed, remove from stack
+#if LIBPLATFORM_DEBUG_SYNC
+    platform_mutex_stack_pop((uintptr_t)mutex);
+#endif
   }
   return err;
 }
@@ -87,6 +95,7 @@ int mutex_trylock_impl(mutex_t *mutex) {
   if (err == 0) {
     // Mark as successfully locked
 #if LIBPLATFORM_DEBUG_SYNC
+    platform_mutex_stack_push_locked((uintptr_t)mutex, mutex->name);
 #endif
     mutex_on_trylock(mutex, true);
   } else {
@@ -109,6 +118,9 @@ int mutex_unlock_impl(mutex_t *mutex) {
 
   // Pop from lock stack after successful unlock
   if (err == 0) {
+#if LIBPLATFORM_DEBUG_SYNC
+    platform_mutex_stack_pop((uintptr_t)mutex);
+#endif
   }
 
   return err;
