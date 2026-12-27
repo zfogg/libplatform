@@ -20,6 +20,9 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Initialize cmake-utils submodule
+        run: git submodule update --init deps/cmake-utils
+
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
